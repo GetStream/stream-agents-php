@@ -8,12 +8,16 @@ namespace GetStream\VisionAgents\Generated;
 
 use GetStream\VisionAgents\Json;
 
-final readonly class StreamCheck
+/**
+ * A rectangle as fractions of the image: 0,0 is the top left corner and 1,1 the bottom right.
+ */
+final readonly class DetectionBox
 {
     public function __construct(
-        /** @var list<string> */
-        public array $reattach,
-        public AppSettings $settings,
+        public float $xMax,
+        public float $xMin,
+        public float $yMax,
+        public float $yMin,
     ) {
     }
 
@@ -23,8 +27,10 @@ final readonly class StreamCheck
     public static function fromArray(array $data): self
     {
         return new self(
-            reattach: Json::strings($data, 'reattach'),
-            settings: AppSettings::fromArray(Json::object($data, 'settings')),
+            xMax: Json::float($data, 'x_max'),
+            xMin: Json::float($data, 'x_min'),
+            yMax: Json::float($data, 'y_max'),
+            yMin: Json::float($data, 'y_min'),
         );
     }
 
@@ -36,8 +42,10 @@ final readonly class StreamCheck
     public function toArray(): array
     {
         $out = [];
-        $out['reattach'] = $this->reattach;
-        $out['settings'] = $this->settings->toArray();
+        $out['x_max'] = $this->xMax;
+        $out['x_min'] = $this->xMin;
+        $out['y_max'] = $this->yMax;
+        $out['y_min'] = $this->yMin;
         return $out;
     }
 }
