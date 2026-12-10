@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 
 /**
  * One argument a connector tool call was asked with: its name, its JSON type and, for a string

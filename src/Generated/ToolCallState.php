@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 
 /**
  * One change to a tool call's state. Every watcher is sent tool_call.started once,

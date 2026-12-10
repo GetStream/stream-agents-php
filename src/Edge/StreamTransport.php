@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Edge;
+namespace GetStream\Agents\Edge;
 
 use GetStream\Exceptions\StreamApiException;
 use GetStream\Exceptions\StreamTransportException;
 use GetStream\Http\HttpClientInterface;
 use GetStream\StreamResponse;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;

@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
 /**
  * Why the session ended, with whose fault it was and the stage it came at: agent_hangup, the

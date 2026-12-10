@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Inbound;
+namespace GetStream\Agents\Inbound;
 
 use DateTimeImmutable;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 
 /**
  * A call the router handed to this worker. The caller is already in the Stream call.

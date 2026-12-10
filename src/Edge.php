@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
 use GetStream\Exceptions\StreamApiException;
 use GetStream\Exceptions\StreamException;
 use GetStream\GeneratedModels\CallRequest;
 use GetStream\GeneratedModels\GetOrCreateCallRequest;
 use GetStream\VideoClient;
-use GetStream\VisionAgents\Edge\StreamTransport;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
+use GetStream\Agents\Edge\StreamTransport;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
 use Psr\Http\Client\ClientInterface;
 
 /**

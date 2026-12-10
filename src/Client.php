@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\ClaimGuestRequest;
-use GetStream\VisionAgents\Generated\ClaimGuestResult;
-use GetStream\VisionAgents\Generated\GuestUser;
-use GetStream\VisionAgents\Generated\GuestUserRequest;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\ClaimGuestRequest;
+use GetStream\Agents\Generated\ClaimGuestResult;
+use GetStream\Agents\Generated\GuestUser;
+use GetStream\Agents\Generated\GuestUserRequest;
 use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;

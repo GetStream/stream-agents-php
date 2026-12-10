@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Support;
+namespace GetStream\Agents\Tests\Support;
 
 use Psr\Log\AbstractLogger;
 

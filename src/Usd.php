@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\ConfigurationException;
 
 /**
  * An amount of dollars, held exactly as the millionths of a dollar the router counts in.

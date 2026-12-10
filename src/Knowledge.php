@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\KnowledgeUrl;
-use GetStream\VisionAgents\Generated\KnowledgeUrlRequest;
-use GetStream\VisionAgents\Generated\KnowledgeUrlState;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\KnowledgeUrl;
+use GetStream\Agents\Generated\KnowledgeUrlRequest;
+use GetStream\Agents\Generated\KnowledgeUrlState;
 
 /**
  * An agent's knowledge base, as somewhere to put more of it.

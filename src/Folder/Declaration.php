@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Folder;
+namespace GetStream\Agents\Folder;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Folder;
-use GetStream\VisionAgents\Generated\AgentDispatch;
-use GetStream\VisionAgents\Generated\DispatchSetting;
-use GetStream\VisionAgents\Generated\FloorControl;
-use GetStream\VisionAgents\Generated\Greeting;
-use GetStream\VisionAgents\Generated\GreetingMode;
-use GetStream\VisionAgents\Generated\SandboxOptions;
-use GetStream\VisionAgents\Generated\SessionVideo;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Folder;
+use GetStream\Agents\Generated\AgentDispatch;
+use GetStream\Agents\Generated\DispatchSetting;
+use GetStream\Agents\Generated\FloorControl;
+use GetStream\Agents\Generated\Greeting;
+use GetStream\Agents\Generated\GreetingMode;
+use GetStream\Agents\Generated\SandboxOptions;
+use GetStream\Agents\Generated\SessionVideo;
 
 /**
  * What agent.yaml declares: what the agent is called and what it runs on.

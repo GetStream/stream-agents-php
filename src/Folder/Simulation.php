@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Folder;
+namespace GetStream\Agents\Folder;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\SimulationDeclaration;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\SimulationDeclaration;
+use GetStream\Agents\Json;
 
 /**
  * One conversation a simulations/*.yaml file declares, run against the agent the directory is.

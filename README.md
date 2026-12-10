@@ -1,4 +1,4 @@
-# getstream/vision-agents
+# getstream/stream-agents
 
 The PHP client for the Stream acceleration backend, for the server side of a PHP app: open
 conversations, run agents from a directory, place and answer calls, and route speech, text
@@ -8,7 +8,7 @@ Nothing here does inference or touches media. The backend joins the call, hears 
 answers and speaks. What stays here is configuration and function calling.
 
 ```bash
-composer require getstream/vision-agents
+composer require getstream/stream-agents
 ```
 
 PHP 8.4 or newer. Any PSR-18 client works; Guzzle arrives with Stream's own PHP SDK, which
@@ -21,7 +21,7 @@ composer require amphp/websocket-client amphp/http-client-psr7
 ## An agent on a call
 
 ```php
-use GetStream\VisionAgents\Agent;
+use GetStream\Agents\Agent;
 
 $agent = new Agent(
     config: 'simple_voice_ai',
@@ -44,7 +44,7 @@ through `sync()`.
 ## Who is calling
 
 ```php
-use GetStream\VisionAgents\{Backend, Client};
+use GetStream\Agents\{Backend, Client};
 
 // A router with nothing in front of it, on a laptop.
 $client = new Client(new Backend(url: 'http://localhost:8080', customerId: 'examples'));
@@ -63,7 +63,7 @@ anything that talks to the router: `new Agent(..., client: $client)`.
 ## Conversations, responses, rewind and fork
 
 ```php
-use GetStream\VisionAgents\Generated\ForkSessionRequest;
+use GetStream\Agents\Generated\ForkSessionRequest;
 
 $session = $agent->chat();
 $first = $session->responses->create('Name a colour.');
@@ -196,7 +196,7 @@ $agent->knowledge()->addUrl('https://example.com/pricing', title: 'Pricing', ref
 To change part of a stored config without restating the rest (server side only):
 
 ```php
-use GetStream\VisionAgents\Generated\AgentConfigPatch;
+use GetStream\Agents\Generated\AgentConfigPatch;
 
 $client->agent('support')->updateConfig(new AgentConfigPatch(guardrail: 'Never promise a refund.'));
 ```
@@ -226,7 +226,7 @@ description by its name. Every argument is required unless you pass the list tha
 SDKs' `AgentTool.strings` requires none by default):
 
 ```php
-use GetStream\VisionAgents\Tools;
+use GetStream\Agents\Tools;
 
 $client->tools->register(
     name: 'weather_lookup',
@@ -244,7 +244,7 @@ A tool can say how the backend treats its calls, and its callable can take the c
 for as its first argument, ahead of the arguments:
 
 ```php
-use GetStream\VisionAgents\ToolCallContext;
+use GetStream\Agents\ToolCallContext;
 
 $agent->tools->register('book_flight', 'Book a flight for the caller', [
     'type' => 'object',
@@ -307,8 +307,8 @@ inbound call arrives with the `sessionId` of the call the caller was routed into
 Run this as a long-lived CLI process, not in a web request.
 
 ```php
-use GetStream\VisionAgents\Inbound\{InboundCall, InboundMessage};
-use GetStream\VisionAgents\Worker\Dispatch;
+use GetStream\Agents\Inbound\{InboundCall, InboundMessage};
+use GetStream\Agents\Worker\Dispatch;
 
 $dispatch = new Dispatch(capacity: 4);
 
@@ -377,8 +377,8 @@ target each modality answers with (`target: en-low-latency` under `stt:` in
 such as `diarize` or `keyterms`.
 
 ```php
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Generated\{SttOptions, TtsOptions};
+use GetStream\Agents\Client;
+use GetStream\Agents\Generated\{SttOptions, TtsOptions};
 
 $router = (new Client())->router('healthcare', tags: ['team' => 'clinical']);
 
@@ -396,7 +396,7 @@ foreach ($stt->frames() as $frame) { /* transcript frames */ }
 Conversations to put an agent through, judged at the end (server side only):
 
 ```php
-use GetStream\VisionAgents\Generated\SimulationRequest;
+use GetStream\Agents\Generated\SimulationRequest;
 
 $simulation = $client->simulations->create(new SimulationRequest(
     name: 'lunch order',
@@ -418,8 +418,8 @@ the router counts in millionths of a dollar, and so does `Usd`. There is no floa
 `Usd::parse('12.50')` reads one from a form or a config file.
 
 ```php
-use GetStream\VisionAgents\{Backend, Client, Usd};
-use GetStream\VisionAgents\Generated\{LimitInterval, LimitSubject};
+use GetStream\Agents\{Backend, Client, Usd};
+use GetStream\Agents\Generated\{LimitInterval, LimitSubject};
 
 $limits = $client->spendLimits;
 $limits->create(LimitSubject::Organization, LimitInterval::Monthly, Usd::dollars(20_000));
@@ -491,7 +491,7 @@ keeps one connector's. `Backend::onBehalfOf` is deprecated: pass `userId` to the
 
 ## Shapes and failures
 
-Request and response shapes are generated into `GetStream\VisionAgents\Generated` from
+Request and response shapes are generated into `GetStream\Agents\Generated` from
 `api/openapi.yaml`, a copy of the router's spec. A failure raises `RouterException` with the status (0 when
 the router was never reached), the operation, and what the router said; `type` and `errorCode`
 are what to branch on (an unknown code is expected), `docUrl` explains it, and `requestId` is
@@ -507,6 +507,6 @@ docker run --rm -v "$PWD":/repo -v "$PWD/build/composer-cache":/tmp/composer-cac
 docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli php bin/generate.php api/openapi.yaml --check
 docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpunit --testsuite unit
 docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpstan analyse --memory-limit=1G
-docker run --rm -v "$PWD":/repo -w /repo -e VISION_AGENTS_URL=http://host.docker.internal:8091 \
+docker run --rm -v "$PWD":/repo -w /repo -e STREAM_AGENTS_URL=http://host.docker.internal:8091 \
   php:8.4-cli vendor/bin/phpunit --testsuite live
 ```

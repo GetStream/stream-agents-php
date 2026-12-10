@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Generated\AgentResponseItem;
-use GetStream\VisionAgents\Generated\AgentResponseItemPage;
+use GetStream\Agents\Generated\AgentResponseItem;
+use GetStream\Agents\Generated\AgentResponseItemPage;
 use Generator;
 
 /**

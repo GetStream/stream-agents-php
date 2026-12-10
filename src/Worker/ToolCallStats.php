@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Worker;
+namespace GetStream\Agents\Worker;
 
 /**
  * How the hosted calls answered so far went, for the log.

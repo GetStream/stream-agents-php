@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
 use Amp\CancelledException;
 use Amp\TimeoutCancellation;
 use Closure;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\SessionTool;
-use GetStream\VisionAgents\Generated\SessionToolApproval;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\SessionTool;
+use GetStream\Agents\Generated\SessionToolApproval;
 use JsonException;
 use ReflectionFunction;
 use ReflectionNamedType;

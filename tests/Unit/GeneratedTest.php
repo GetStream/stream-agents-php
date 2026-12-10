@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Generated\ImageSource;
-use GetStream\VisionAgents\Generated\RespondRequest;
+use GetStream\Agents\Generated\ImageSource;
+use GetStream\Agents\Generated\RespondRequest;
 use PHPUnit\Framework\TestCase;
 
 final class GeneratedTest extends TestCase

@@ -1,7 +1,7 @@
 # AGENTS.md
 
-The PHP SDK for Stream's agents backend, Composer package `getstream/vision-agents`, namespace
-`GetStream\VisionAgents`. The router and its API live in
+The PHP SDK for Stream's agents backend, Composer package `getstream/stream-agents`, namespace
+`GetStream\Agents`. The router and its API live in
 [GetStream/Agents](https://github.com/GetStream/Agents).
 
 Before you change the SDK, read the `sdk-php` skill (`.claude/skills/sdk-php/SKILL.md`): the

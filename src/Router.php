@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\RouterConfig;
-use GetStream\VisionAgents\Generated\RouterConfigRequest;
-use GetStream\VisionAgents\Generated\SearchAnswer;
-use GetStream\VisionAgents\Generated\SearchOptions;
-use GetStream\VisionAgents\Generated\SearchRequest;
-use GetStream\VisionAgents\Generated\StsOptions;
-use GetStream\VisionAgents\Generated\SttOptions;
-use GetStream\VisionAgents\Generated\TtsOptions;
-use GetStream\VisionAgents\Router\Completions;
-use GetStream\VisionAgents\Router\SpeechToSpeech;
-use GetStream\VisionAgents\Router\SpeechToText;
-use GetStream\VisionAgents\Router\TextToSpeech;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\RouterConfig;
+use GetStream\Agents\Generated\RouterConfigRequest;
+use GetStream\Agents\Generated\SearchAnswer;
+use GetStream\Agents\Generated\SearchOptions;
+use GetStream\Agents\Generated\SearchRequest;
+use GetStream\Agents\Generated\StsOptions;
+use GetStream\Agents\Generated\SttOptions;
+use GetStream\Agents\Generated\TtsOptions;
+use GetStream\Agents\Router\Completions;
+use GetStream\Agents\Router\SpeechToSpeech;
+use GetStream\Agents\Router\SpeechToText;
+use GetStream\Agents\Router\TextToSpeech;
 
 /**
  * Everything the backend routes, configured once, for a pipeline that is not an agent.

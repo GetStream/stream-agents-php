@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Agent;
-use GetStream\VisionAgents\Edge;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Folder;
-use GetStream\VisionAgents\Generated\AgentConfigPatch;
-use GetStream\VisionAgents\Generated\AgentReview;
-use GetStream\VisionAgents\Generated\Sandbox;
-use GetStream\VisionAgents\Harness;
-use GetStream\VisionAgents\Inbound\InboundCall;
-use GetStream\VisionAgents\Inbound\InboundMessage;
-use GetStream\VisionAgents\Json;
-use GetStream\VisionAgents\Pipeline;
-use GetStream\VisionAgents\Skill;
-use GetStream\VisionAgents\Tests\Support\LocalRouter;
-use GetStream\VisionAgents\Tests\Support\Rows;
+use GetStream\Agents\Agent;
+use GetStream\Agents\Edge;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Folder;
+use GetStream\Agents\Generated\AgentConfigPatch;
+use GetStream\Agents\Generated\AgentReview;
+use GetStream\Agents\Generated\Sandbox;
+use GetStream\Agents\Harness;
+use GetStream\Agents\Inbound\InboundCall;
+use GetStream\Agents\Inbound\InboundMessage;
+use GetStream\Agents\Json;
+use GetStream\Agents\Pipeline;
+use GetStream\Agents\Skill;
+use GetStream\Agents\Tests\Support\LocalRouter;
+use GetStream\Agents\Tests\Support\Rows;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

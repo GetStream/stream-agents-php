@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Generated\Authorization;
-use GetStream\VisionAgents\Generated\AuthorizationRequest;
-use GetStream\VisionAgents\Generated\Connection;
-use GetStream\VisionAgents\Generated\ConnectionOwner;
-use GetStream\VisionAgents\Generated\ConnectionOwnerType;
-use GetStream\VisionAgents\Generated\ConnectionPage;
-use GetStream\VisionAgents\Generated\ConnectionRequest;
+use GetStream\Agents\Generated\Authorization;
+use GetStream\Agents\Generated\AuthorizationRequest;
+use GetStream\Agents\Generated\Connection;
+use GetStream\Agents\Generated\ConnectionOwner;
+use GetStream\Agents\Generated\ConnectionOwnerType;
+use GetStream\Agents\Generated\ConnectionPage;
+use GetStream\Agents\Generated\ConnectionRequest;
 
 /**
  * The accounts the app and its users hold at connectors, such as a user's Linear: what an

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Router;
+namespace GetStream\Agents\Router;
 
-use GetStream\VisionAgents\Exception\RecordingFailedException;
-use GetStream\VisionAgents\Generated\RecordingStatus;
-use GetStream\VisionAgents\Pause;
-use GetStream\VisionAgents\Router;
+use GetStream\Agents\Exception\RecordingFailedException;
+use GetStream\Agents\Generated\RecordingStatus;
+use GetStream\Agents\Pause;
+use GetStream\Agents\Router;
 
 /**
  * @internal

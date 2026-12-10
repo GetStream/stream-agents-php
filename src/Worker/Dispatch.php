@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Worker;
+namespace GetStream\Agents\Worker;
 
 use Amp\DeferredFuture;
 use Amp\Future;
@@ -10,21 +10,21 @@ use Amp\Sync\LocalKeyedMutex;
 use Amp\TimeoutCancellation;
 use Amp\CancelledException;
 use Closure;
-use GetStream\VisionAgents\Agent;
-use GetStream\VisionAgents\AgentResponse;
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\HostingRefusedException;
-use GetStream\VisionAgents\Generated\ImageSource;
-use GetStream\VisionAgents\Generated\SessionTool;
-use GetStream\VisionAgents\Inbound\InboundCall;
-use GetStream\VisionAgents\Inbound\InboundImage;
-use GetStream\VisionAgents\Inbound\InboundMessage;
-use GetStream\VisionAgents\Json;
-use GetStream\VisionAgents\Responses;
-use GetStream\VisionAgents\Session;
-use GetStream\VisionAgents\ToolCallContext;
-use GetStream\VisionAgents\Tools;
+use GetStream\Agents\Agent;
+use GetStream\Agents\AgentResponse;
+use GetStream\Agents\Client;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\HostingRefusedException;
+use GetStream\Agents\Generated\ImageSource;
+use GetStream\Agents\Generated\SessionTool;
+use GetStream\Agents\Inbound\InboundCall;
+use GetStream\Agents\Inbound\InboundImage;
+use GetStream\Agents\Inbound\InboundMessage;
+use GetStream\Agents\Json;
+use GetStream\Agents\Responses;
+use GetStream\Agents\Session;
+use GetStream\Agents\ToolCallContext;
+use GetStream\Agents\Tools;
 use Revolt\EventLoop;
 use Throwable;
 

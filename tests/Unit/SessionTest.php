@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\DecisionKind;
-use GetStream\VisionAgents\Generated\ForkSessionRequest;
-use GetStream\VisionAgents\Generated\ImageSource;
-use GetStream\VisionAgents\Generated\SessionSortField;
-use GetStream\VisionAgents\Generated\SessionState;
-use GetStream\VisionAgents\Json;
-use GetStream\VisionAgents\Session;
-use GetStream\VisionAgents\Sessions;
-use GetStream\VisionAgents\Tests\Support\LocalRouter;
-use GetStream\VisionAgents\Tests\Support\Received;
-use GetStream\VisionAgents\Tests\Support\Rows;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\DecisionKind;
+use GetStream\Agents\Generated\ForkSessionRequest;
+use GetStream\Agents\Generated\ImageSource;
+use GetStream\Agents\Generated\SessionSortField;
+use GetStream\Agents\Generated\SessionState;
+use GetStream\Agents\Json;
+use GetStream\Agents\Session;
+use GetStream\Agents\Sessions;
+use GetStream\Agents\Tests\Support\LocalRouter;
+use GetStream\Agents\Tests\Support\Received;
+use GetStream\Agents\Tests\Support\Rows;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

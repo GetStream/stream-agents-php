@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Generated\Greeting;
-use GetStream\VisionAgents\Generated\GreetingMode;
-use GetStream\VisionAgents\Generated\SessionVideo;
+use GetStream\Agents\Generated\Greeting;
+use GetStream\Agents\Generated\GreetingMode;
+use GetStream\Agents\Generated\SessionVideo;
 
 /**
  * Which models hold the conversation.

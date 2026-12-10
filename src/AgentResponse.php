@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Generated\AgentResponse as ResponseRow;
+use GetStream\Agents\Generated\AgentResponse as ResponseRow;
 
 /**
  * One turn, and a way to read what it was made of.
