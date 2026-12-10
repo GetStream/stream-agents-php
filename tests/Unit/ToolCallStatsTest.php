@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Worker\ToolCallStats;
+use GetStream\Agents\Worker\ToolCallStats;
 use PHPUnit\Framework\TestCase;
 
 final class ToolCallStatsTest extends TestCase

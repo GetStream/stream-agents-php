@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Worker;
+namespace GetStream\Agents\Worker;
 
 use Amp\ByteStream\StreamException;
 use Amp\Cancellation;
@@ -20,10 +20,10 @@ use Amp\Websocket\Client\WebsocketConnection;
 use Amp\Websocket\Client\WebsocketHandshake;
 use Amp\Websocket\WebsocketClosedException;
 use Amp\Websocket\WebsocketCloseCode;
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Client;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Json;
 use JsonException;
 
 /**
@@ -57,7 +57,7 @@ final class Socket
         $headers = $backend->headers();
         $token = $backend->requestToken();
         if ($token !== '') {
-            $headers['Sec-WebSocket-Protocol'] = \GetStream\VisionAgents\Backend::WS_PROTOCOL . ', ' . \GetStream\VisionAgents\Backend::WS_AUTH_PROTOCOL_PREFIX . $token;
+            $headers['Sec-WebSocket-Protocol'] = \GetStream\Agents\Backend::WS_PROTOCOL . ', ' . \GetStream\Agents\Backend::WS_AUTH_PROTOCOL_PREFIX . $token;
         }
         $handshake = new WebsocketHandshake($url, self::named($headers));
         $operation = "GET {$path}";

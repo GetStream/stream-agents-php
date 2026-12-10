@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
 /**
  * last_message_at is when the agent last answered, or when the session began if it has not.

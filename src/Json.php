@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
 use DateTimeImmutable;
 use DateTimeInterface;

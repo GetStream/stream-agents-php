@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 
 /**
  * A connection to create, pending until an account is connected. An unknown field is refused

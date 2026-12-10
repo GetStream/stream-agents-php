@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
 /**
  * tool_call.started is the call's first frame, tool_call.progress one while it runs or waits,

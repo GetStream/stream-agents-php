@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 
 /**
  * A one-time grant staff make for an organization, for support. It is the customer's like any

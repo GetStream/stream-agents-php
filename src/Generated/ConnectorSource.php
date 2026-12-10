@@ -4,9 +4,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Json;
 
 /**
  * One way a connector's tools are reached: its kind, and on a custom connector which tools

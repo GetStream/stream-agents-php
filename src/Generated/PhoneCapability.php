@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
 /**
  * What a number can carry. The names are Telnyx's feature names, because they are the widest

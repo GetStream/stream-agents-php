@@ -11,7 +11,7 @@ GetStream/Agents, where the router and its API live, for the server side only. I
 decisions this SDK already follows, so a change lands consistently rather than re-litigating
 them.
 
-One Composer package, `getstream/vision-agents`, namespace `GetStream\VisionAgents`. PHP ^8.4,
+One Composer package, `getstream/stream-agents`, namespace `GetStream\Agents`. PHP ^8.4,
 tested on 8.4 and 8.5. Strict types everywhere, `final readonly` classes, backed enums.
 
 ## Layout
@@ -33,8 +33,9 @@ tests/Unit tests/Live tests/Support tests/server/router.php
 
 ## Why these choices
 
-- **Name.** `getstream/vision-agents` sits beside `getstream/getstream-php` on Packagist.
-  Packagist reads `composer.json` at this repository's root and a version from its `v*` tags,
+- **Name.** `getstream/stream-agents` sits beside `getstream/getstream-php` on Packagist.
+  The package was `getstream/vision-agents` (namespace `GetStream\VisionAgents`) up to its last
+  published version. Packagist reads `composer.json` at this repository's root and a version from its `v*` tags,
   so a release is a tag that `.github/workflows/release.yml` pushes after the checks pass.
 - **PHP 8.4.** 8.3 left active support at the end of 2025; 8.4 gives `new Foo()->bar()`, property
   hooks if ever wanted, and is what the official images ship. Readonly classes and typed
@@ -122,8 +123,8 @@ tests/Unit tests/Live tests/Support tests/server/router.php
   answers from a JSON script and records every request; assertions are on what was sent.
   Socket tests run a real `amphp/websocket-server` on the same Revolt loop
   (`tests/Support/LocalSocketServer`), playing the router's side.
-- Live tests (`tests/Live`) are skipped unless `VISION_AGENTS_URL` is set;
-  `VISION_AGENTS_CUSTOMER_ID` defaults to `examples`. Never start or restart the router for
+- Live tests (`tests/Live`) are skipped unless `STREAM_AGENTS_URL` is set;
+  `STREAM_AGENTS_CUSTOMER_ID` defaults to `examples`. Never start or restart the router for
   them.
 - PHPStan at `level: max` with `phpstan-strict-rules`, over `src`, `tests` and `bin`
   (`tests/server` excluded: it is a script for `php -S`).
@@ -138,7 +139,7 @@ docker run --rm -v "$PWD":/repo -v "$PWD/build/composer-cache":/tmp/composer-cac
 docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpunit --testsuite unit
 docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpstan analyse --memory-limit=1G
 docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli php bin/generate.php api/openapi.yaml --check
-docker run --rm -v "$PWD":/repo -w /repo -e VISION_AGENTS_URL=http://host.docker.internal:8091 \
+docker run --rm -v "$PWD":/repo -w /repo -e STREAM_AGENTS_URL=http://host.docker.internal:8091 \
   php:8.4-cli vendor/bin/phpunit --testsuite live
 ```
 

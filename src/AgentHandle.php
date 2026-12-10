@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\AgentConfig;
-use GetStream\VisionAgents\Generated\AgentConfigPatch;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\AgentConfig;
+use GetStream\Agents\Generated\AgentConfigPatch;
 
 /**
  * An agent configured in the backend, addressed by name, and its conversations.

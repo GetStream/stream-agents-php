@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Agent;
-use GetStream\VisionAgents\Exception\RecordingFailedException;
-use GetStream\VisionAgents\Generated\KnowledgeUrlState;
-use GetStream\VisionAgents\Generated\RecordingStatus;
-use GetStream\VisionAgents\Generated\SearchOptions;
-use GetStream\VisionAgents\Generated\SttOptions;
-use GetStream\VisionAgents\Generated\TtsOptions;
-use GetStream\VisionAgents\Knowledge;
-use GetStream\VisionAgents\Router;
-use GetStream\VisionAgents\Tests\Support\LocalRouter;
-use GetStream\VisionAgents\Tests\Support\Rows;
+use GetStream\Agents\Agent;
+use GetStream\Agents\Exception\RecordingFailedException;
+use GetStream\Agents\Generated\KnowledgeUrlState;
+use GetStream\Agents\Generated\RecordingStatus;
+use GetStream\Agents\Generated\SearchOptions;
+use GetStream\Agents\Generated\SttOptions;
+use GetStream\Agents\Generated\TtsOptions;
+use GetStream\Agents\Knowledge;
+use GetStream\Agents\Router;
+use GetStream\Agents\Tests\Support\LocalRouter;
+use GetStream\Agents\Tests\Support\Rows;
 use PHPUnit\Framework\TestCase;
 
 final class RouterTest extends TestCase

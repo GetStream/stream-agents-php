@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\SkillRequest;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\SkillRequest;
 
 /**
  * A kind of work worth handing to the slower model.

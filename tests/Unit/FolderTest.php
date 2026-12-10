@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Folder;
-use GetStream\VisionAgents\Generated\GreetingMode;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Folder;
+use GetStream\Agents\Generated\GreetingMode;
+use GetStream\Agents\Json;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -225,7 +225,7 @@ final class FolderTest extends TestCase
     {
         yield 'misspelt key' => ["name: jean\nlmm: openai/gpt-5.6\n"];
         yield 'too many frames' => ["video:\n  max_frames: 9\n"];
-        yield 'keyterms not a list' => ["keyterms: Vision Agents\n"];
+        yield 'keyterms not a list' => ["keyterms: Stream Agents\n"];
         yield 'unknown dispatch key' => ["dispatch:\n  outgoing_call: enabled\n"];
         yield 'unknown sandbox_options key' => ["sandbox_options:\n  memory: 4\n"];
         yield 'sandbox timeout past 30m' => ["sandbox_options:\n  timeout: 2h\n"];

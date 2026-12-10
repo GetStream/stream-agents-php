@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\CallEvent;
-use GetStream\VisionAgents\Generated\CallTokens;
-use GetStream\VisionAgents\Generated\CreateSessionRequest;
-use GetStream\VisionAgents\Generated\ModelOverwrites;
-use GetStream\VisionAgents\Generated\Session as SessionRow;
-use GetStream\VisionAgents\Generated\SessionPage;
-use GetStream\VisionAgents\Generated\SessionSortField;
-use GetStream\VisionAgents\Generated\TimelineEntry;
-use GetStream\VisionAgents\Generated\UpdateSessionRequest;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\CallEvent;
+use GetStream\Agents\Generated\CallTokens;
+use GetStream\Agents\Generated\CreateSessionRequest;
+use GetStream\Agents\Generated\ModelOverwrites;
+use GetStream\Agents\Generated\Session as SessionRow;
+use GetStream\Agents\Generated\SessionPage;
+use GetStream\Agents\Generated\SessionSortField;
+use GetStream\Agents\Generated\TimelineEntry;
+use GetStream\Agents\Generated\UpdateSessionRequest;
 
 /**
  * An agent's conversations: the one being held and the ones that were.

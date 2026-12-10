@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Folder\Connector;
-use GetStream\VisionAgents\Folder\Declaration;
-use GetStream\VisionAgents\Folder\Document;
-use GetStream\VisionAgents\Folder\KnowledgeUrl;
-use GetStream\VisionAgents\Folder\Simulation;
-use GetStream\VisionAgents\Generated\AgentConfig;
-use GetStream\VisionAgents\Generated\AgentMode;
-use GetStream\VisionAgents\Generated\CreateSessionRequest;
-use GetStream\VisionAgents\Generated\Harness as HarnessName;
-use GetStream\VisionAgents\Generated\ModelOverwrites;
-use GetStream\VisionAgents\Generated\PlaceCallRequest;
-use GetStream\VisionAgents\Generated\PlacedCall;
-use GetStream\VisionAgents\Generated\Sandbox;
-use GetStream\VisionAgents\Generated\Session as SessionRow;
-use GetStream\VisionAgents\Generated\SessionMemory;
-use GetStream\VisionAgents\Generated\SessionPhone;
-use GetStream\VisionAgents\Generated\SyncAgentRequest;
-use GetStream\VisionAgents\Generated\SyncAgentResult;
-use GetStream\VisionAgents\Inbound\InboundCall;
-use GetStream\VisionAgents\Inbound\InboundMessage;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Folder\Connector;
+use GetStream\Agents\Folder\Declaration;
+use GetStream\Agents\Folder\Document;
+use GetStream\Agents\Folder\KnowledgeUrl;
+use GetStream\Agents\Folder\Simulation;
+use GetStream\Agents\Generated\AgentConfig;
+use GetStream\Agents\Generated\AgentMode;
+use GetStream\Agents\Generated\CreateSessionRequest;
+use GetStream\Agents\Generated\Harness as HarnessName;
+use GetStream\Agents\Generated\ModelOverwrites;
+use GetStream\Agents\Generated\PlaceCallRequest;
+use GetStream\Agents\Generated\PlacedCall;
+use GetStream\Agents\Generated\Sandbox;
+use GetStream\Agents\Generated\Session as SessionRow;
+use GetStream\Agents\Generated\SessionMemory;
+use GetStream\Agents\Generated\SessionPhone;
+use GetStream\Agents\Generated\SyncAgentRequest;
+use GetStream\Agents\Generated\SyncAgentResult;
+use GetStream\Agents\Inbound\InboundCall;
+use GetStream\Agents\Inbound\InboundMessage;
 
 /**
  * A configured agent, before and between the calls it holds.

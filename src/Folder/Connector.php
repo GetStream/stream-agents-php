@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Folder;
+namespace GetStream\Agents\Folder;
 
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\AgentConnectorBinding;
-use GetStream\VisionAgents\Generated\AgentConnectorSelection;
-use GetStream\VisionAgents\Generated\AgentConnectorSelectionType;
-use GetStream\VisionAgents\Generated\ConnectionPage;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Client;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\AgentConnectorBinding;
+use GetStream\Agents\Generated\AgentConnectorSelection;
+use GetStream\Agents\Generated\AgentConnectorSelectionType;
+use GetStream\Agents\Generated\ConnectionPage;
+use GetStream\Agents\Json;
 
 /**
  * One connector agent.yaml binds: the alias alone, or a mapping naming it with the connector,

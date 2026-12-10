@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Worker;
+namespace GetStream\Agents\Worker;
 
 use Amp\Sync\LocalMutex;
 use Closure;

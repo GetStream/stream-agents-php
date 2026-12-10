@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
 use FilesystemIterator;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Folder\Declaration;
-use GetStream\VisionAgents\Folder\Document;
-use GetStream\VisionAgents\Folder\KnowledgeUrl;
-use GetStream\VisionAgents\Folder\Simulation;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Folder\Declaration;
+use GetStream\Agents\Folder\Document;
+use GetStream\Agents\Folder\KnowledgeUrl;
+use GetStream\Agents\Folder\Simulation;
 use JsonException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;

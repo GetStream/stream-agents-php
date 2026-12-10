@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\Backend;
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\LimitInterval;
-use GetStream\VisionAgents\Generated\LimitLevel;
-use GetStream\VisionAgents\Generated\LimitSubject;
-use GetStream\VisionAgents\Tests\Support\LocalRouter;
-use GetStream\VisionAgents\Tests\Support\Rows;
-use GetStream\VisionAgents\Usd;
+use GetStream\Agents\Backend;
+use GetStream\Agents\Client;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\LimitInterval;
+use GetStream\Agents\Generated\LimitLevel;
+use GetStream\Agents\Generated\LimitSubject;
+use GetStream\Agents\Tests\Support\LocalRouter;
+use GetStream\Agents\Tests\Support\Rows;
+use GetStream\Agents\Usd;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

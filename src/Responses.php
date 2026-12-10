@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\AgentResponse as ResponseRow;
-use GetStream\VisionAgents\Generated\AgentResponseItem;
-use GetStream\VisionAgents\Generated\AgentResponsePage;
-use GetStream\VisionAgents\Generated\CreateResponseRequest;
-use GetStream\VisionAgents\Generated\ImageSource;
-use GetStream\VisionAgents\Generated\RewindSessionRequest;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\AgentResponse as ResponseRow;
+use GetStream\Agents\Generated\AgentResponseItem;
+use GetStream\Agents\Generated\AgentResponsePage;
+use GetStream\Agents\Generated\CreateResponseRequest;
+use GetStream\Agents\Generated\ImageSource;
+use GetStream\Agents\Generated\RewindSessionRequest;
 
 /**
  * A session's turns.

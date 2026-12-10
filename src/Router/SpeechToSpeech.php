@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Router;
+namespace GetStream\Agents\Router;
 
-use GetStream\VisionAgents\Generated\StsOptions;
-use GetStream\VisionAgents\Router;
-use GetStream\VisionAgents\Worker\Realtime;
+use GetStream\Agents\Generated\StsOptions;
+use GetStream\Agents\Router;
+use GetStream\Agents\Worker\Realtime;
 
 /**
  * A conversation with one native audio model. There is no recording: a conversation is live or

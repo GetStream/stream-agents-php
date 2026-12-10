@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Generated;
+namespace GetStream\Agents\Generated;
 
 /**
  * mcp is an MCP server that lists the tools, http an HTTP API whose tools the manifest lists.

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Support;
+namespace GetStream\Agents\Tests\Support;
 
-use GetStream\VisionAgents\Backend;
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Backend;
+use GetStream\Agents\Client;
+use GetStream\Agents\Json;
 use Psr\Log\NullLogger;
 use RuntimeException;
 

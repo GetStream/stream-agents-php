@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Generated\SimulationRun;
+use GetStream\Agents\Generated\SimulationRun;
 
 /**
  * The runs of every simulation, newest first.

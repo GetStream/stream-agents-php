@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
 use Amp\Websocket\WebsocketClient;
-use GetStream\VisionAgents\Agent;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\Session as SessionRow;
-use GetStream\VisionAgents\Generated\SessionTool;
-use GetStream\VisionAgents\Json;
-use GetStream\VisionAgents\Session;
-use GetStream\VisionAgents\Tests\Support\LocalRouter;
-use GetStream\VisionAgents\Tests\Support\LocalSocketServer;
-use GetStream\VisionAgents\Tests\Support\Rows;
-use GetStream\VisionAgents\ToolCallContext;
-use GetStream\VisionAgents\Tools;
-use GetStream\VisionAgents\Worker\Dispatch;
+use GetStream\Agents\Agent;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\Session as SessionRow;
+use GetStream\Agents\Generated\SessionTool;
+use GetStream\Agents\Json;
+use GetStream\Agents\Session;
+use GetStream\Agents\Tests\Support\LocalRouter;
+use GetStream\Agents\Tests\Support\LocalSocketServer;
+use GetStream\Agents\Tests\Support\Rows;
+use GetStream\Agents\ToolCallContext;
+use GetStream\Agents\Tools;
+use GetStream\Agents\Worker\Dispatch;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

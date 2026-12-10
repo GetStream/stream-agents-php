@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\Limit;
-use GetStream\VisionAgents\Generated\LimitInterval;
-use GetStream\VisionAgents\Generated\LimitSubject;
-use GetStream\VisionAgents\Generated\SubjectUsage;
-use GetStream\VisionAgents\Generated\Team;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\Limit;
+use GetStream\Agents\Generated\LimitInterval;
+use GetStream\Agents\Generated\LimitSubject;
+use GetStream\Agents\Generated\SubjectUsage;
+use GetStream\Agents\Generated\Team;
 
 /**
  * The organization's teams and their spend limits. Server side only.

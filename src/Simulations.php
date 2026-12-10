@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Generated\Simulation;
-use GetStream\VisionAgents\Generated\SimulationRequest;
-use GetStream\VisionAgents\Generated\SimulationRun;
+use GetStream\Agents\Generated\Simulation;
+use GetStream\Agents\Generated\SimulationRequest;
+use GetStream\Agents\Generated\SimulationRun;
 
 /**
  * Conversations to put an agent through, and something that has to be true at the end of each.

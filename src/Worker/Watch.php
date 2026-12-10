@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Worker;
+namespace GetStream\Agents\Worker;
 
 use Amp\Future;
-use GetStream\VisionAgents\Json;
-use GetStream\VisionAgents\Session;
-use GetStream\VisionAgents\ToolCallContext;
-use GetStream\VisionAgents\Tools;
+use GetStream\Agents\Json;
+use GetStream\Agents\Session;
+use GetStream\Agents\ToolCallContext;
+use GetStream\Agents\Tools;
 use Generator;
 use IteratorAggregate;
 use Throwable;

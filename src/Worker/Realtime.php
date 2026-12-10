@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Worker;
+namespace GetStream\Agents\Worker;
 
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\Exception\RealtimeException;
-use GetStream\VisionAgents\Json;
+use GetStream\Agents\Client;
+use GetStream\Agents\Exception\RealtimeException;
+use GetStream\Agents\Json;
 use Generator;
 
 /**

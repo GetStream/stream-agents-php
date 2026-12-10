@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Generated\Limit;
-use GetStream\VisionAgents\Generated\LimitChange;
-use GetStream\VisionAgents\Generated\LimitInput;
-use GetStream\VisionAgents\Generated\LimitInterval;
-use GetStream\VisionAgents\Generated\LimitLevel;
-use GetStream\VisionAgents\Generated\LimitPage;
-use GetStream\VisionAgents\Generated\LimitResetInput;
-use GetStream\VisionAgents\Generated\LimitSubject;
-use GetStream\VisionAgents\Generated\SubjectUsage;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Generated\Limit;
+use GetStream\Agents\Generated\LimitChange;
+use GetStream\Agents\Generated\LimitInput;
+use GetStream\Agents\Generated\LimitInterval;
+use GetStream\Agents\Generated\LimitLevel;
+use GetStream\Agents\Generated\LimitPage;
+use GetStream\Agents\Generated\LimitResetInput;
+use GetStream\Agents\Generated\LimitSubject;
+use GetStream\Agents\Generated\SubjectUsage;
 
 /**
  * The customer's spend limits: on the organization, its apps, keys, end users, teams and usage

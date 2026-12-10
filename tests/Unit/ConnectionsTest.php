@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Tests\Unit;
+namespace GetStream\Agents\Tests\Unit;
 
-use GetStream\VisionAgents\AuthorizeOptions;
-use GetStream\VisionAgents\Backend;
-use GetStream\VisionAgents\Client;
-use GetStream\VisionAgents\ConnectionFilter;
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\AuthorizationKind;
-use GetStream\VisionAgents\Generated\ConnectionOwnerType;
-use GetStream\VisionAgents\Generated\ConnectionStatus;
-use GetStream\VisionAgents\Json;
-use GetStream\VisionAgents\NewConnection;
-use GetStream\VisionAgents\Tests\Support\LocalRouter;
-use GetStream\VisionAgents\Tests\Support\Received;
-use GetStream\VisionAgents\Tests\Support\Rows;
+use GetStream\Agents\AuthorizeOptions;
+use GetStream\Agents\Backend;
+use GetStream\Agents\Client;
+use GetStream\Agents\ConnectionFilter;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\AuthorizationKind;
+use GetStream\Agents\Generated\ConnectionOwnerType;
+use GetStream\Agents\Generated\ConnectionStatus;
+use GetStream\Agents\Json;
+use GetStream\Agents\NewConnection;
+use GetStream\Agents\Tests\Support\LocalRouter;
+use GetStream\Agents\Tests\Support\Received;
+use GetStream\Agents\Tests\Support\Rows;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

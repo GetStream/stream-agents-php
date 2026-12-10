@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents\Router;
+namespace GetStream\Agents\Router;
 
-use GetStream\VisionAgents\Generated\LlmOptions;
-use GetStream\VisionAgents\Router;
-use GetStream\VisionAgents\Worker\Realtime;
+use GetStream\Agents\Generated\LlmOptions;
+use GetStream\Agents\Router;
+use GetStream\Agents\Worker\Realtime;
 
 /**
  * The model that answers. There is no recording here: what the socket buys is the answer

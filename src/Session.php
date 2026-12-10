@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace GetStream\VisionAgents;
+namespace GetStream\Agents;
 
-use GetStream\VisionAgents\Exception\ConfigurationException;
-use GetStream\VisionAgents\Exception\RouterException;
-use GetStream\VisionAgents\Generated\AddSessionToolsRequest;
-use GetStream\VisionAgents\Generated\ForkSessionRequest;
-use GetStream\VisionAgents\Generated\SayRequest;
-use GetStream\VisionAgents\Generated\Session as SessionRow;
-use GetStream\VisionAgents\Worker\OneAtATime;
-use GetStream\VisionAgents\Worker\Watch;
+use GetStream\Agents\Exception\ConfigurationException;
+use GetStream\Agents\Exception\RouterException;
+use GetStream\Agents\Generated\AddSessionToolsRequest;
+use GetStream\Agents\Generated\ForkSessionRequest;
+use GetStream\Agents\Generated\SayRequest;
+use GetStream\Agents\Generated\Session as SessionRow;
+use GetStream\Agents\Worker\OneAtATime;
+use GetStream\Agents\Worker\Watch;
 use Throwable;
 
 /**
