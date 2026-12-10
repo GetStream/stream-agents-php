@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    # A draft runs nothing: CI starts when the pull request is marked ready (ready_for_review)
+    # and runs on every push after that. The default types leave out ready_for_review.
+    types: [ opened, synchronize, reopened, ready_for_review ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.event.pull_request.draft != true
+    runs-on: { group: github-public-amd64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: Install
+        run: composer install --no-interaction --no-progress
+
+      - name: Check the generated classes are in step with the spec
+        run: composer generate-check
+
+      - name: Analyse
+        run: composer stan
+
+      - name: Test
+        run: composer test

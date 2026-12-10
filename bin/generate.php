@@ -7,8 +7,8 @@ declare(strict_types=1);
  * schema and one backed enum per enum schema. Operations are not generated; the request layer in
  * Client is hand-written.
  *
- *     php bin/generate.php ../../acceleration/api/openapi.yaml           writes src/Generated
- *     php bin/generate.php ../../acceleration/api/openapi.yaml --check   fails if it is stale
+ *     php bin/generate.php api/openapi.yaml           writes src/Generated
+ *     php bin/generate.php api/openapi.yaml --check   fails if it is stale
  */
 
 require __DIR__ . '/../vendor/autoload.php';

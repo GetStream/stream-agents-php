@@ -492,7 +492,7 @@ keeps one connector's. `Backend::onBehalfOf` is deprecated: pass `userId` to the
 ## Shapes and failures
 
 Request and response shapes are generated into `GetStream\VisionAgents\Generated` from
-`acceleration/api/openapi.yaml`. A failure raises `RouterException` with the status (0 when
+`api/openapi.yaml`, a copy of the router's spec. A failure raises `RouterException` with the status (0 when
 the router was never reached), the operation, and what the router said; `type` and `errorCode`
 are what to branch on (an unknown code is expected), `docUrl` explains it, and `requestId` is
 what to quote to support, since a 500 says only "something went wrong".
@@ -502,11 +502,11 @@ what to quote to support, since a 500 says only "something went wrong".
 Docker only, from the repo root:
 
 ```bash
-docker run --rm -v "$PWD":/repo -v "$PWD/sdks/php/build/composer-cache":/tmp/composer-cache \
-  -e COMPOSER_CACHE_DIR=/tmp/composer-cache -w /repo/sdks/php composer:2 install
-docker run --rm -v "$PWD":/repo -w /repo/sdks/php php:8.4-cli php bin/generate.php ../../acceleration/api/openapi.yaml --check
-docker run --rm -v "$PWD":/repo -w /repo/sdks/php php:8.4-cli vendor/bin/phpunit --testsuite unit
-docker run --rm -v "$PWD":/repo -w /repo/sdks/php php:8.4-cli vendor/bin/phpstan analyse --memory-limit=1G
-docker run --rm -v "$PWD":/repo -w /repo/sdks/php -e VISION_AGENTS_URL=http://host.docker.internal:8091 \
+docker run --rm -v "$PWD":/repo -v "$PWD/build/composer-cache":/tmp/composer-cache \
+  -e COMPOSER_CACHE_DIR=/tmp/composer-cache -w /repo composer:2 install
+docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli php bin/generate.php api/openapi.yaml --check
+docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpunit --testsuite unit
+docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpstan analyse --memory-limit=1G
+docker run --rm -v "$PWD":/repo -w /repo -e VISION_AGENTS_URL=http://host.docker.internal:8091 \
   php:8.4-cli vendor/bin/phpunit --testsuite live
 ```
