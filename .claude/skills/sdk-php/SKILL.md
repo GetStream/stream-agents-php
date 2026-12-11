@@ -35,8 +35,8 @@ tests/Unit tests/Live tests/Support tests/server/router.php
 
 - **Name.** `getstream/stream-agents` sits beside `getstream/getstream-php` on Packagist.
   The package was `getstream/vision-agents` (namespace `GetStream\VisionAgents`) up to its last
-  published version. Packagist reads `composer.json` at this repository's root and a version from its `v*` tags,
-  so a release is a tag that `.github/workflows/release.yml` pushes after the checks pass.
+  published version. Packagist reads `composer.json` at this repository's root and a version from its `v*` tags;
+  pushing a `vX.Y.Z` tag on `main` runs `.github/workflows/release.yml` to verify the copy, create the GitHub Release, and ask Packagist to recrawl the repository via its update API.
 - **PHP 8.4.** 8.3 left active support at the end of 2025; 8.4 gives `new Foo()->bar()`, property
   hooks if ever wanted, and is what the official images ship. Readonly classes and typed
   class constants need 8.3+ anyway.
