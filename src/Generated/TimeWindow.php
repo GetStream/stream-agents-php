@@ -9,8 +9,8 @@ namespace GetStream\Agents\Generated;
 use GetStream\Agents\Json;
 
 /**
- * A window of time: $gte is its start, which it holds, and $lt its end, which it does not.
- * Either may be left out, and $gte is before $lt.
+ * A time window. $gte is its start, included, and $lt is its end, excluded. You can set one or
+ * both. $gte must be before $lt.
  */
 final readonly class TimeWindow
 {

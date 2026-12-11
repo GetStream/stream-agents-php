@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace GetStream\Agents\Generated;
 
 /**
- * What kind of number it is, which decides who pays for the call.
+ * The type of a phone number.
  */
 enum PhoneNumberType: string
 {

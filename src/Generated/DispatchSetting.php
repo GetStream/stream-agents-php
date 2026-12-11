@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace GetStream\Agents\Generated;
 
 /**
- * Whether this kind of work is left to the customer's own dispatch worker.
+ * Whether your own dispatch worker does this type of work.
  */
 enum DispatchSetting: string
 {

@@ -41,7 +41,7 @@
         }
     },
     "scripts": {
-        "generate": "php bin/generate.php api/openapi.yaml",
+        "generate": "php bin/generate.php",
         "generate-check": "php bin/generate.php api/openapi.yaml --check",
         "test": "phpunit",
         "stan": "phpstan analyse --memory-limit=1G"

@@ -7,37 +7,61 @@ declare(strict_types=1);
  * schema and one backed enum per enum schema. Operations are not generated; the request layer in
  * Client is hand-written.
  *
- *     php bin/generate.php api/openapi.yaml           writes src/Generated
- *     php bin/generate.php api/openapi.yaml --check   fails if it is stale
+ *     php bin/generate.php                        fetches latest spec from GetStream/Agents, updates api/openapi.yaml, writes src/Generated
+ *     php bin/generate.php https://.../spec.yaml  fetches spec from URL, updates api/openapi.yaml, writes src/Generated
+ *     php bin/generate.php path/to/openapi.yaml   reads local file, updates api/openapi.yaml (if different), writes src/Generated
+ *     php bin/generate.php [source] --check       fails if src/Generated is out of step (defaults to api/openapi.yaml; never writes files)
  */
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
+const DEFAULT_SPEC_URL = 'https://raw.githubusercontent.com/GetStream/Agents/main/acceleration/api/openapi.yaml';
+const LOCAL_SPEC = __DIR__ . '/../api/openapi.yaml';
 const TARGET = __DIR__ . '/../src/Generated';
 const NS = 'GetStream\\Agents\\Generated';
 
-/** @var list<string> $args */
-$args = $_SERVER['argv'];
-$spec = $args[1] ?? '';
-$check = in_array('--check', $args, true);
-if ($spec === '' || !is_file($spec)) {
-    fwrite(STDERR, "usage: php bin/generate.php path/to/openapi.yaml [--check]\n");
-    exit(2);
+/** @var list<string> $argv */
+$argv = $_SERVER['argv'];
+$args = array_slice($argv, 1);
+$check = false;
+$source = null;
+foreach ($args as $arg) {
+    if ($arg === '-h' || $arg === '--help') {
+        fwrite(STDOUT, usage());
+        exit(0);
+    }
+    if ($arg === '--check') {
+        $check = true;
+        continue;
+    }
+    if (str_starts_with($arg, '-')) {
+        fwrite(STDERR, "unknown option: {$arg}\n" . usage());
+        exit(2);
+    }
+    if ($source !== null) {
+        fwrite(STDERR, "unexpected extra argument: {$arg}\n" . usage());
+        exit(2);
+    }
+    $source = $arg;
 }
 
-/** @var array{components: array{schemas: array<string, array<string, mixed>>}} $document */
-$document = Yaml::parseFile($spec);
-$schemas = $document['components']['schemas'];
+if ($source === null) {
+    $source = $check ? LOCAL_SPEC : DEFAULT_SPEC_URL;
+}
+
+[$yaml, $fromRemote] = loadSpec($source);
+$schemas = parseSchemas($yaml, $source);
 
 $files = [];
 foreach ($schemas as $name => $schema) {
     if (isset($schema['enum'])) {
         $files[$name . '.php'] = enumOf($name, $schema);
     } elseif (($schema['type'] ?? null) === 'object' && isset($schema['properties'])) {
-        foreach (classOf($name, $schema, $schemas) as $class => $source) {
-            $files[$class . '.php'] = $source;
+        foreach (classOf($name, $schema, $schemas) as $class => $code) {
+            $files[$class . '.php'] = $code;
         }
     }
 }
@@ -45,8 +69,8 @@ ksort($files);
 
 if ($check) {
     $stale = [];
-    foreach ($files as $file => $source) {
-        if (@file_get_contents(TARGET . '/' . $file) !== $source) {
+    foreach ($files as $file => $code) {
+        if (@file_get_contents(TARGET . '/' . $file) !== $code) {
             $stale[] = $file;
         }
     }
@@ -59,8 +83,21 @@ if ($check) {
         fwrite(STDERR, "src/Generated is stale; run composer generate:\n  " . implode("\n  ", $stale) . "\n");
         exit(1);
     }
-    echo "src/Generated is up to date (" . count($files) . " files)\n";
+    echo 'src/Generated is up to date (' . count($files) . " files)\n";
     exit(0);
+}
+
+$shouldWriteSpec = $fromRemote || !sameFile($source, LOCAL_SPEC);
+if ($shouldWriteSpec) {
+    $specDir = dirname(LOCAL_SPEC);
+    if (!is_dir($specDir)) {
+        mkdir($specDir, 0o755, true);
+    }
+    if (file_put_contents(LOCAL_SPEC, $yaml) === false) {
+        fwrite(STDERR, 'failed to write ' . LOCAL_SPEC . "\n");
+        exit(1);
+    }
+    echo "updated api/openapi.yaml from {$source}\n";
 }
 
 if (!is_dir(TARGET)) {
@@ -69,10 +106,127 @@ if (!is_dir(TARGET)) {
 foreach (existing() as $existing) {
     unlink($existing);
 }
-foreach ($files as $file => $source) {
-    file_put_contents(TARGET . '/' . $file, $source);
+foreach ($files as $file => $code) {
+    file_put_contents(TARGET . '/' . $file, $code);
 }
 echo 'wrote ' . count($files) . " files to src/Generated\n";
+
+function usage(): string
+{
+    return "usage: php bin/generate.php [url|path/to/openapi.yaml] [--check]\n"
+        . '  default source: ' . DEFAULT_SPEC_URL . " (or api/openapi.yaml with --check)\n";
+}
+
+/**
+ * Loads the raw YAML text from an HTTP/HTTPS URL or local file path.
+ *
+ * @return array{0: string, 1: bool} [yaml content, true when fetched over HTTP(S)]
+ */
+function loadSpec(string $source): array
+{
+    if (preg_match('#^https?://#i', $source) === 1) {
+        return [fetchUrl($source), true];
+    }
+    if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $source) === 1) {
+        fwrite(STDERR, "unsupported URL scheme (only http:// and https:// are allowed): {$source}\n");
+        exit(2);
+    }
+    if (!is_file($source)) {
+        fwrite(STDERR, "spec file not found: {$source}\n" . usage());
+        exit(2);
+    }
+    $yaml = file_get_contents($source);
+    if ($yaml === false) {
+        fwrite(STDERR, "failed to read spec file: {$source}\n");
+        exit(1);
+    }
+    return [$yaml, false];
+}
+
+function fetchUrl(string $url): string
+{
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'GET',
+            'timeout' => 30,
+            'max_redirects' => 5,
+            'ignore_errors' => true,
+            'header' => "User-Agent: getstream-stream-agents-php-generator\r\nAccept: application/yaml, text/yaml, text/plain, */*\r\n",
+        ],
+    ]);
+    $stream = @fopen($url, 'rb', false, $context);
+    if ($stream === false) {
+        $error = error_get_last()['message'] ?? 'connection failed';
+        fwrite(STDERR, "failed to fetch {$url}: {$error}\n");
+        exit(1);
+    }
+    try {
+        $meta = stream_get_meta_data($stream);
+        $body = stream_get_contents($stream);
+    } finally {
+        fclose($stream);
+    }
+    $status = httpStatus($meta['wrapper_data'] ?? null);
+    if ($status < 200 || $status >= 300) {
+        fwrite(STDERR, "failed to fetch {$url}: HTTP {$status}\n");
+        exit(1);
+    }
+    if ($body === false || $body === '') {
+        fwrite(STDERR, "empty response from {$url}\n");
+        exit(1);
+    }
+    return $body;
+}
+
+function httpStatus(mixed $headers): int
+{
+    if (!is_array($headers)) {
+        return 0;
+    }
+    $status = 0;
+    foreach ($headers as $line) {
+        if (is_string($line) && preg_match('#^HTTP/\S+\s+(\d{3})\b#', $line, $match) === 1) {
+            $status = (int) $match[1];
+        }
+    }
+    return $status;
+}
+
+/**
+ * @return array<string, array<string, mixed>>
+ */
+function parseSchemas(string $yaml, string $source): array
+{
+    try {
+        $document = Yaml::parse($yaml);
+    } catch (ParseException $e) {
+        fwrite(STDERR, "invalid YAML in {$source}: {$e->getMessage()}\n");
+        exit(1);
+    }
+    if (!is_array($document) || !isset($document['components']) || !is_array($document['components']) || !isset($document['components']['schemas']) || !is_array($document['components']['schemas'])) {
+        fwrite(STDERR, "spec {$source} has no components.schemas\n");
+        exit(1);
+    }
+    $schemas = [];
+    foreach ($document['components']['schemas'] as $name => $schema) {
+        if (is_string($name) && is_array($schema)) {
+            /** @var array<string, mixed> $schema */
+            $schemas[$name] = $schema;
+        }
+    }
+    if ($schemas === []) {
+        fwrite(STDERR, "spec {$source} has no schemas under components.schemas\n");
+        exit(1);
+    }
+    return $schemas;
+}
+
+function sameFile(string $a, string $b): bool
+{
+    $realA = realpath($a);
+    $realB = realpath($b);
+    return $realA !== false && $realB !== false && $realA === $realB;
+}
 
 /**
  * @param array<string, mixed> $schema
@@ -120,10 +274,10 @@ function classOf(string $name, array $schema, array $schemas): array
         $params[] = $description . $doc . '        public ' . ($field['required'] ? $field['type'] : nullable($field['type']))
             . ' $' . $field['php'] . ($field['required'] ? '' : ' = null');
         $read = sprintf($field['read'], var_export($field['wire'], true));
-        $hydrate[] = '            ' . $field['php'] . ': ' . ($field['required'] || $field['type'] === 'mixed' ? $read : "array_key_exists(" . var_export($field['wire'], true) . ", \$data) && \$data[" . var_export($field['wire'], true) . "] !== null ? {$read} : null");
+        $hydrate[] = '            ' . $field['php'] . ': ' . ($field['required'] || $field['type'] === 'mixed' ? $read : 'array_key_exists(' . var_export($field['wire'], true) . ', $data) && $data[' . var_export($field['wire'], true) . "] !== null ? {$read} : null");
         $value = '$this->' . $field['php'];
         $serialize[] = $field['required']
-            ? "        \$out[" . var_export($field['wire'], true) . '] = ' . sprintf($field['write'], $value) . ";\n"
+            ? '        $out[' . var_export($field['wire'], true) . '] = ' . sprintf($field['write'], $value) . ";\n"
             : "        if ({$value} !== null) {\n            \$out[" . var_export($field['wire'], true) . '] = ' . sprintf($field['write'], $value) . ";\n        }\n";
     }
 
