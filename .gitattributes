@@ -7,10 +7,12 @@ src/Generated/** linguist-generated=true
 /.github export-ignore
 /.gitignore export-ignore
 /.sdk_update_log export-ignore
+/.spec-version export-ignore
 /AGENTS.md export-ignore
 /api export-ignore
 /bin export-ignore
 /composer.lock export-ignore
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
+/scripts export-ignore
 /tests export-ignore
