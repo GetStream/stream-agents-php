@@ -1,75 +1,62 @@
 name: Release
 
-# Run by hand from the Actions tab, with "Use workflow from" set to main. Packagist reads
-# composer.json at this repository's root and a version from its tags, so a release is the
-# checks and then a tag v<version> on the commit. The version is the last v* raised by the
-# chosen part, or the exact one typed in.
+# Pushing a vX.Y.Z (or vX.Y.Z-suffix) tag on main validates the tagged copy and creates the
+# GitHub Release. Packagist's GitHub integration picks up the tag directly from this repository
+# and reads composer.json at the root.
 on:
-  workflow_dispatch:
-    inputs:
-      bump:
-        description: Part of the last version to raise
-        type: choice
-        options: [ patch, minor, major ]
-        default: patch
-      version:
-        description: Exact version to release instead, such as 0.2.0 or 0.2.0-beta.1
-        type: string
-        default: ''
-      dry_run:
-        description: Work out the version and test, without tagging
-        type: boolean
-        default: true
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
     runs-on: { group: github-public-amd64 }
     permissions:
-      contents: write   # push the release tag
+      contents: write   # create the GitHub Release
+    env:
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          # Every v* tag, for the last version.
+          # Full history so we can verify the tag is on main and list changes since the last tag.
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Work out the version
-        env:
-          BUMP: ${{ inputs.bump }}
-          OVERRIDE: ${{ inputs.version }}
-          DRY_RUN: ${{ inputs.dry_run }}
+      - name: Verify the tag is vX.Y.Z on main
+        id: verify
         run: |
-          last=$(git tag -l 'v*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)
-          if [ -n "$OVERRIDE" ]; then
-            version=$OVERRIDE
-            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-              echo "::error::$version is not X.Y.Z or X.Y.Z-suffix"; exit 1
-            fi
-          else
-            IFS=. read -r major minor patch <<< "${last:-0.0.0}"
-            case "$BUMP" in
-              major) version="$((major + 1)).0.0" ;;
-              minor) version="$major.$((minor + 1)).0" ;;
-              patch) version="$major.$minor.$((patch + 1))" ;;
-            esac
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::$TAG is not vX.Y.Z or vX.Y.Z-suffix"
+            exit 1
           fi
-          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-            echo "::error::v$version already exists"; exit 1
+          if ! git rev-parse -q --verify refs/remotes/origin/main >/dev/null; then
+            git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main"
+            exit 1
+          fi
+
+          prerelease=false
+          if [[ "$TAG" == *-* ]]; then
+            prerelease=true
+          fi
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+          prev=$(git tag -l 'v*' --merged HEAD --sort=-v:refname | awk -v cur="$TAG" '!found && $0 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ && $0 != cur { print; found=1 }')
           {
-            echo "### getstream/stream-agents $version$([ "$DRY_RUN" = true ] && echo ' (dry run)')"
-            echo "Last release: ${last:-none}. Changes since then:"
+            echo "### getstream/agents $TAG"
+            echo "Previous release: ${prev:-none}. Changes since then:"
             echo '```'
-            git log --oneline --no-merges "${last:+v$last..}HEAD"
+            git log --oneline --no-merges "${prev:+$prev..}HEAD"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -78,7 +65,7 @@ jobs:
           php-version: '8.4'
           tools: composer
 
-      - name: Install
+      - name: Validate and install
         run: |
           composer validate --strict
           composer install --no-interaction --no-progress
@@ -92,10 +79,18 @@ jobs:
       - name: Test
         run: composer test
 
-      - name: Tag
-        if: ${{ !inputs.dry_run }}
+      - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ steps.verify.outputs.prerelease }}
         run: |
-          git tag "v$VERSION" "$GITHUB_SHA"
-          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "v$VERSION"
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "GitHub Release $TAG already exists."
+            exit 0
+          fi
+          args=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes)
+          if [ "$PRERELEASE" = true ]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$TAG" "${args[@]}"

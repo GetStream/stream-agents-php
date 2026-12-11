@@ -1,5 +1,5 @@
 {
-    "name": "getstream/stream-agents",
+    "name": "getstream/agents",
     "description": "Server-side PHP SDK for Stream Agents: agents, sessions, dispatch, folder sync and the model router.",
     "type": "library",
     "license": "Apache-2.0",

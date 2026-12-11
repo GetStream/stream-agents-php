@@ -11,7 +11,7 @@ GetStream/Agents, where the router and its API live, for the server side only. I
 decisions this SDK already follows, so a change lands consistently rather than re-litigating
 them.
 
-One Composer package, `getstream/stream-agents`, namespace `GetStream\Agents`. PHP ^8.4,
+One Composer package, `getstream/agents`, namespace `GetStream\Agents`. PHP ^8.4,
 tested on 8.4 and 8.5. Strict types everywhere, `final readonly` classes, backed enums.
 
 ## Layout
@@ -33,10 +33,10 @@ tests/Unit tests/Live tests/Support tests/server/router.php
 
 ## Why these choices
 
-- **Name.** `getstream/stream-agents` sits beside `getstream/getstream-php` on Packagist.
+- **Name.** `getstream/agents` sits beside `getstream/getstream-php` on Packagist.
   The package was `getstream/vision-agents` (namespace `GetStream\VisionAgents`) up to its last
-  published version. Packagist reads `composer.json` at this repository's root and a version from its `v*` tags,
-  so a release is a tag that `.github/workflows/release.yml` pushes after the checks pass.
+  published version. Packagist reads `composer.json` at this repository's root and a version from its `v*` tags;
+  pushing a `vX.Y.Z` tag on `main` runs `.github/workflows/release.yml` to verify the copy and create the GitHub Release while Packagist's GitHub integration indexes the tag.
 - **PHP 8.4.** 8.3 left active support at the end of 2025; 8.4 gives `new Foo()->bar()`, property
   hooks if ever wanted, and is what the official images ship. Readonly classes and typed
   class constants need 8.3+ anyway.
