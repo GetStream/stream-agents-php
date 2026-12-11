@@ -9,7 +9,7 @@ namespace GetStream\Agents\Generated;
 use GetStream\Agents\Json;
 
 /**
- * One step of a provider's setup.
+ * A step of the setup at the provider.
  */
 final readonly class ConnectorSetupStep
 {

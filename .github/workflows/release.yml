@@ -106,7 +106,7 @@ jobs:
             exit 1
           fi
 
-          response=$(curl -sS -w "\n%{http_code}" -X POST \
+          response=$(curl -sS --connect-timeout 10 --max-time 60 -w "\n%{http_code}" -X POST \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $PACKAGIST_USERNAME:$PACKAGIST_TOKEN" \
             -d "{\"repository\":\"https://github.com/$GITHUB_REPOSITORY\"}" \
@@ -115,11 +115,33 @@ jobs:
           http_code=$(echo "$response" | tail -n1)
           body=$(echo "$response" | sed '$d')
 
-          if [ "$http_code" -eq 200 ] || [ "$http_code" -eq 202 ]; then
-            echo "Packagist update triggered."
-            echo "$body"
-          else
+          if [ "$http_code" -ne 200 ] && [ "$http_code" -ne 202 ]; then
             echo "::error::Packagist update failed (HTTP $http_code)"
             echo "$body"
             exit 1
           fi
+
+          echo "Packagist update triggered."
+          echo "$body"
+
+          job_id=$(printf '%s' "$body" | jq -r '.jobs[0] // empty')
+          if [ -z "$job_id" ]; then
+            exit 0
+          fi
+
+          for _ in $(seq 1 20); do
+            sleep 3
+            job=$(curl -sS --connect-timeout 10 --max-time 30 "https://packagist.org/jobs/$job_id")
+            status=$(printf '%s' "$job" | jq -r '.status // empty')
+            case "$status" in
+              completed)
+                echo "Packagist crawl job $job_id completed."
+                exit 0
+                ;;
+              failed|errored)
+                echo "::error::Packagist crawl job $job_id failed: $job"
+                exit 1
+                ;;
+            esac
+          done
+          echo "::warning::Packagist crawl job $job_id still pending after 60s"

@@ -9,7 +9,7 @@ namespace GetStream\Agents\Generated;
 use GetStream\Agents\Json;
 
 /**
- * Something the recording named, for the providers that pick them out.
+ * An entity that the provider found in the recording, for example a person.
  */
 final readonly class TranscriptEntity
 {
