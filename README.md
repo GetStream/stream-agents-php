@@ -510,3 +510,11 @@ docker run --rm -v "$PWD":/repo -w /repo php:8.4-cli vendor/bin/phpstan analyse 
 docker run --rm -v "$PWD":/repo -w /repo -e STREAM_AGENTS_URL=http://host.docker.internal:8091 \
   php:8.4-cli vendor/bin/phpunit --testsuite live
 ```
+
+To take the spec of a router release, run the script with its tag. The script writes
+`api/openapi.yaml` and `.spec-version` (the tag and its commit), and regenerates
+`src/Generated`:
+
+```bash
+docker run --rm -v "$PWD":/repo -w /repo composer:2 scripts/update-spec accelerate-vX.Y.Z
+```

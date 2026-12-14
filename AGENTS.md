@@ -15,6 +15,7 @@ enums.
 ```
 api/openapi.yaml                               copy of acceleration/api/openapi.yaml in GetStream/Agents
 bin/generate.php                               DTO/enum generator (fetches latest spec by default, or takes a URL or file path)
+scripts/update-spec                            takes the spec of a router tag, writes .spec-version, regenerates
 src/
   Client.php Backend.php Http.php Json.php     core: PSR-18 transport, auth, tolerant JSON
   Agent.php Session.php Sessions.php Responses.php Items.php AgentResponse.php AgentHandle.php
@@ -50,7 +51,14 @@ Composer cache lives in `build/`, which is gitignored.
 ## The OpenAPI spec & code generation
 
 `api/openapi.yaml` is a copy of `acceleration/api/openapi.yaml` in `GetStream/Agents`. Never edit
-it by hand, and never edit `src/Generated`.
+it by hand, and never edit `src/Generated`. Run `scripts/update-spec <tag>` with a router tag
+(`accelerate-vX.Y.Z`). The script writes `api/openapi.yaml` and `.spec-version` (the tag and its
+commit), and regenerates `src/Generated`. Commit all three. The script needs `git`, `curl` and
+`php`; the `composer:2` image has all three:
+
+```bash
+docker run --rm -v "$PWD":/repo -w /repo composer:2 scripts/update-spec accelerate-vX.Y.Z
+```
 
 Use `composer generate` (or `php bin/generate.php`) to update `api/openapi.yaml` and regenerate
 `src/Generated`:
@@ -65,7 +73,7 @@ composer generate-check                                          # fail if src/G
 
 After the spec changes:
 
-1. Run `composer generate` (or pass a URL / local path) and review the diff.
+1. Run `scripts/update-spec <tag>` and review the diff.
 2. Hand-written resources only change for a new behaviour, not a new field.
 3. Run unit tests, PHPStan, and the live suite once.
 4. Write the git ids of `acceleration/api/openapi.yaml`, `.claude/skills/sdk/SKILL.md` and
