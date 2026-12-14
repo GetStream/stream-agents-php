@@ -81,6 +81,28 @@ Stream Chat unless it is opened with `incognito: true`. Neither can be rewound (
 answers 400): fork at the response instead. `$session->responses->rewind()` is for a call, and
 takes a response `id`, not a `turn_id`.
 
+To follow one answer, keep a watch open before asking (requires Amp):
+
+```php
+$session = $client->agent('support')->sessions->create(title: 'Order status', custom: ['ticket' => '4721']);
+$watch = $session->watch();
+try {
+    $response = $session->responses->create('Where is my order?');
+    foreach ($response->textStream() as $chunk) {
+        echo $chunk;
+    }
+    $final = $response->wait();
+} finally {
+    $watch->close();
+}
+```
+
+`text()` returns the full reply across tool steps. `wait()` also gives `reasoning`, `blocked`,
+`interrupted` and `items`. Both accept `timeout:` in seconds. `events()` includes the final
+event and leaves the session's `$watch` readable. A socket error frame raises `RealtimeException`;
+a disconnect returns the partial answer as interrupted. A reader more than 4,096 events behind
+raises `RealtimeException` rather than silently skipping events.
+
 One method changes a session: title, description, custom labels, pin, models and
 voice, from the next turn, for this session only. An ended session can still be renamed by id:
 

@@ -35,4 +35,31 @@ final readonly class SessionEvent
     {
         return Json::string($this->data, 'text');
     }
+
+    /** On `responded`, whether the answer still has tools or delegated work running. */
+    public function pendingWork(): bool
+    {
+        return Json::bool($this->data, 'pending_work');
+    }
+
+    /** @internal */
+    public function endsTurn(): bool
+    {
+        return match ($this->kind) {
+            'responded' => !$this->pendingWork(),
+            'blocked', 'interrupted', 'error' => true,
+            default => false,
+        };
+    }
+
+    public function interrupted(): bool
+    {
+        return Json::bool($this->data, 'interrupted');
+    }
+
+    public function error(): string
+    {
+        $said = Json::string($this->data, 'error');
+        return $said !== '' ? $said : Json::string($this->data, 'message');
+    }
 }
