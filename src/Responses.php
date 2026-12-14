@@ -11,6 +11,9 @@ use GetStream\Agents\Generated\AgentResponsePage;
 use GetStream\Agents\Generated\CreateResponseRequest;
 use GetStream\Agents\Generated\ImageSource;
 use GetStream\Agents\Generated\RewindSessionRequest;
+use GetStream\Agents\Worker\Watch;
+use Throwable;
+use WeakMap;
 
 /**
  * A session's turns.
@@ -22,10 +25,25 @@ use GetStream\Agents\Generated\RewindSessionRequest;
 final readonly class Responses
 {
     public Items $items;
+    /** @var WeakMap<Watch, true> */
+    private WeakMap $watches;
 
     public function __construct(private Client $client, private string $sessionId)
     {
         $this->items = new Items($client, $sessionId);
+        $this->watches = new WeakMap();
+    }
+
+    /** @internal A session watch can also feed its response handles. */
+    public function attach(Watch $watch): void
+    {
+        $this->watches[$watch] = true;
+    }
+
+    /** @internal */
+    public function detach(Watch $watch): void
+    {
+        unset($this->watches[$watch]);
     }
 
     /**
@@ -56,8 +74,22 @@ final readonly class Responses
     {
         $requestId = $requestId !== '' ? $requestId : ($images !== [] ? null : bin2hex(random_bytes(16)));
         $body = new CreateResponseRequest(text: $text, images: $images === [] ? null : $images, requestId: $requestId);
-        $created = $this->client->post('/v1/agents/sessions/{id}/responses', ['id' => $this->sessionId], body: $body->toArray());
-        return new AgentResponse($this->client, ResponseRow::fromArray(Json::asObject($created)));
+        // A watch being read in another fiber may see the answer before the HTTP 202.
+        $live = null;
+        foreach ($this->watches as $watch => $_) {
+            $live = $watch;
+            break;
+        }
+        $turn = $live?->startTurn();
+        try {
+            $created = $this->client->post('/v1/agents/sessions/{id}/responses', ['id' => $this->sessionId], body: $body->toArray());
+        } catch (Throwable $failed) {
+            if ($live !== null && $turn !== null) {
+                $live->cancelTurn($turn);
+            }
+            throw $failed;
+        }
+        return new AgentResponse($this->client, ResponseRow::fromArray(Json::asObject($created)), $turn);
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GetStream\Agents\Worker;
 
+use Amp\Cancellation;
 use Amp\Future;
 use GetStream\Agents\Json;
 use GetStream\Agents\Session;
@@ -12,6 +13,7 @@ use GetStream\Agents\Tools;
 use Generator;
 use IteratorAggregate;
 use Throwable;
+use WeakMap;
 
 use function Amp\async;
 
@@ -23,7 +25,7 @@ use function Amp\async;
  *         if ($event->kind === 'responded') { echo $event->text(), "\n"; }
  *     }
  *
- * A tool call is answered only while this is being read, since reading is what runs it.
+ * Reading the watch or one of its response handles runs the tools.
  *
  * @implements IteratorAggregate<int, SessionEvent>
  */
@@ -36,10 +38,24 @@ final class Watch implements IteratorAggregate
     private array $calls = [];
 
     private readonly Holds $holds;
+    private readonly EventBuffer $events;
+    private int $cursor = 0;
+    private bool $ended = false;
+    /** @var Future<void>|null */
+    private ?Future $reading = null;
+    // The socket orders answers but does not name their HTTP ids. Even a discarded handle
+    // takes one place, without retaining its events.
+    private int $asked = 0;
+    private int $answered = 0;
+    /** @var WeakMap<TurnWatcher, int> */
+    private readonly WeakMap $turns;
 
     private function __construct(private readonly Socket $socket, private readonly Session $session)
     {
         $this->holds = new Holds();
+        $this->events = new EventBuffer();
+        $this->turns = new WeakMap();
+        $session->responses->attach($this);
     }
 
     public static function open(Session $session, bool $interim = false, bool $decisions = true): self
@@ -55,6 +71,50 @@ final class Watch implements IteratorAggregate
      * @return Generator<int, SessionEvent>
      */
     public function getIterator(): Generator
+    {
+        while (true) {
+            while (($event = $this->events->read($this->cursor)) !== null) {
+                yield $event;
+            }
+            if ($this->ended) {
+                return;
+            }
+            $this->read();
+        }
+    }
+
+    /** @internal */
+    public function startTurn(): TurnWatcher
+    {
+        $turn = new TurnWatcher($this);
+        $this->turns[$turn] = ++$this->asked;
+        return $turn;
+    }
+
+    /** @internal A failed POST has no answer. */
+    public function cancelTurn(TurnWatcher $turn): void
+    {
+        if (!isset($this->turns[$turn])) {
+            return;
+        }
+        $position = $this->turns[$turn];
+        unset($this->turns[$turn]);
+        --$this->asked;
+        foreach ($this->turns as $later => $number) {
+            if ($number > $position) {
+                $this->turns[$later] = $number - 1;
+            }
+        }
+    }
+
+    /** @internal All readers share one receive. A timeout cancels only that caller's wait. */
+    public function read(?Cancellation $cancellation = null): void
+    {
+        $this->reading ??= async($this->receive(...));
+        $this->reading->await($cancellation);
+    }
+
+    private function receive(): void
     {
         try {
             while (($frame = $this->socket->receive()) !== null) {
@@ -100,14 +160,29 @@ final class Watch implements IteratorAggregate
                 if ($kind === 'tool_held') {
                     $this->holds->answer(Json::string($frame, 'id'), true);
                 }
-                yield SessionEvent::fromFrame($frame);
+                $event = SessionEvent::fromFrame($frame);
+                $this->events->push($event);
+                $last = $event->endsTurn();
+                foreach ($this->turns as $turn => $number) {
+                    if ($number !== $this->answered + 1) {
+                        break;
+                    }
+                    $turn->push($event);
+                    if ($last) {
+                        $turn->finish($event);
+                        unset($this->turns[$turn]);
+                    }
+                    break;
+                }
+                if ($last && $this->answered < $this->asked) {
+                    ++$this->answered;
+                }
+                return;
             }
-        } finally {
-            foreach ($this->calls as $toolCallContext) {
-                $toolCallContext->stop();
-            }
-            $this->holds->release();
+            $this->end();
             Future\awaitAll($this->running);
+        } finally {
+            $this->reading = null;
         }
     }
 
@@ -137,7 +212,22 @@ final class Watch implements IteratorAggregate
      */
     public function close(): void
     {
+        $this->end();
         $this->socket->close();
+    }
+
+    private function end(): void
+    {
+        $this->ended = true;
+        $this->session->responses->detach($this);
+        foreach ($this->turns as $turn => $_) {
+            $turn->finish(null);
+            unset($this->turns[$turn]);
+        }
+        foreach ($this->calls as $toolCallContext) {
+            $toolCallContext->stop();
+        }
+        $this->holds->release();
     }
 
     /**
