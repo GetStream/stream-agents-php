@@ -782,24 +782,24 @@ final class AgentTest extends TestCase
     }
 
     /**
-     * Syncs the folder with `connectors:` set to the YAML given after the key, or left out when null.
-     */
-    /**
      * @return array<string, mixed> the body of the one sync it makes
      */
     private function syncDeclaring(string $yaml): array
     {
+        $before = count($this->router->to('POST', '/v1/agents/sync'));
         file_put_contents($this->dir . '/agent.yaml', "name: jean\n" . $yaml);
         $this->router->answer('POST', '/v1/agents/sync', 200, ['unchanged' => false, 'config' => Rows::config('cfg_1', 'jean')]);
 
         (new Agent(folder: $this->dir, client: $this->router->client()))->sync();
 
         $sent = $this->router->to('POST', '/v1/agents/sync');
-        $last = end($sent);
-        self::assertNotFalse($last, 'no sync was sent');
-        return $last->json();
+        self::assertCount($before + 1, $sent);
+        return $sent[$before]->json();
     }
 
+    /**
+     * Syncs the folder with `connectors:` set to the YAML given after the key, or left out when null.
+     */
     private function syncConnectors(?string $yaml): void
     {
         file_put_contents($this->dir . '/agent.yaml', "name: jean\n" . ($yaml === null ? '' : "connectors: {$yaml}\n"));
