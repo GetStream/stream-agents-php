@@ -40,9 +40,8 @@ final readonly class Declaration
      * @param ?list<Connector> $connectors null when the declaration says nothing, which leaves
      *     the stored bindings; empty when it lists none, which removes them
      * @param ?list<ToolGroup> $tools The groups of SDK functions that the agent can call. This
-     *     is null when agent.yaml has no tools setting. Then the stored groups do not change.
-     *     This is empty when agent.yaml contains no groups. Then the router removes the stored
-     *     groups.
+     *     is null when agent.yaml has no tools setting or a null one. Then the stored groups do
+     *     not change. This is empty for `tools: []`. Then the router removes the stored groups.
      * @param ?SandboxOptions $sandboxOptions how the sandbox is built and what code in it may
      *     reach; outbound network is blocked unless network or an allow list opens it
      * @param ?FloorControl $floorControl the model that controls the agent's floor, and how long
@@ -318,7 +317,7 @@ final readonly class Declaration
         if ($name === null || $name === '') {
             throw new ConfigurationException('a tool group needs a name');
         }
-        if (!is_string($name) || preg_match('/^[a-z][a-z0-9_-]{0,62}$/', $name) !== 1) {
+        if (!is_string($name) || preg_match('/^[a-z][a-z0-9_-]{0,62}$/D', $name) !== 1) {
             throw new ConfigurationException(is_scalar($name)
                 ? 'tool group "' . self::shown($name) . '": ' . self::TOOL_GROUP_NAME_FORM
                 : 'a tool group ' . self::TOOL_GROUP_NAME_FORM);
@@ -344,7 +343,7 @@ final readonly class Declaration
         if ($retention === '') {
             $retention = null;
         }
-        if ($retention !== null && (!is_string($retention) || preg_match('/^(none|[1-9][0-9]*[hd])$/', $retention) !== 1)) {
+        if ($retention !== null && (!is_string($retention) || preg_match('/^(none|[1-9][0-9]*[hd])$/D', $retention) !== 1)) {
             throw new ConfigurationException("tool group \"{$name}\": " . self::TOOL_OUTPUT_RETENTION_FORM
                 . (is_scalar($retention) ? ', not "' . self::shown($retention) . '"' : ''));
         }

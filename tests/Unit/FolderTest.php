@@ -338,6 +338,28 @@ final class FolderTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function valuesThatEndInANewLine(): iterable
+    {
+        yield 'name' => ["name: \"orders\\n\"\n    tools: [a]\n", "tool group \"orders\n\": name is a lowercase letter, then up to 62 lowercase letters, digits, - or _"];
+        yield 'output_retention' => ["name: orders\n    output_retention: \"30d\\n\"\n    tools: [a]\n", "tool group \"orders\": output_retention is none, a number of hours such as 12h, or a number of days such as 30d, not \"30d\n\""];
+    }
+
+    #[DataProvider('valuesThatEndInANewLine')]
+    public function testRefusesAValueThatEndsInANewLine(string $group, string $reason): void
+    {
+        $this->write('agent.yaml', "name: jean\ntools:\n  - " . $group);
+
+        try {
+            Folder::load($this->dir);
+            self::fail('the tool group was read');
+        } catch (ConfigurationException $refused) {
+            self::assertStringEndsWith("agent.yaml: {$reason}", $refused->getMessage());
+        }
+    }
+
     #[DataProvider('refusedConnectors')]
     public function testRefusesConnectorsTheWayGoDoes(string $declaration, string $message): void
     {
