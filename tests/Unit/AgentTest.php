@@ -782,7 +782,7 @@ final class AgentTest extends TestCase
     }
 
     /**
-     * @return array<string, mixed> the body of the one sync it makes
+     * @return array<string, mixed> the body of the sync request that the method sends
      */
     private function syncDeclaring(string $yaml): array
     {

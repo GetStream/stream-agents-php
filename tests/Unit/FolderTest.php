@@ -268,7 +268,7 @@ final class FolderTest extends TestCase
     }
 
     /**
-     * The same rows, with the same reasons, as in every other SDK.
+     * Every SDK refuses these rows with the same reasons.
      *
      * @return iterable<string, array{string, string}>
      */
@@ -327,7 +327,7 @@ final class FolderTest extends TestCase
     }
 
     /**
-     * The range of output_retention is the router's to check, not the file's.
+     * The router checks the range of output_retention. The SDK checks only its form.
      */
     public function testLoadsAnOutputRetentionOfTheRightForm(): void
     {

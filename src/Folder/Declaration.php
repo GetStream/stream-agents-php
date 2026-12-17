@@ -39,9 +39,10 @@ final readonly class Declaration
      * @param array<string, string> $tags
      * @param ?list<Connector> $connectors null when the declaration says nothing, which leaves
      *     the stored bindings; empty when it lists none, which removes them
-     * @param ?list<ToolGroup> $tools the groups of SDK functions the agent may call: null when
-     *     the declaration says nothing, which leaves the stored groups; empty when it lists
-     *     none, which removes them
+     * @param ?list<ToolGroup> $tools The groups of SDK functions that the agent can call. This
+     *     is null when agent.yaml has no tools setting. Then the stored groups do not change.
+     *     This is empty when agent.yaml contains no groups. Then the router removes the stored
+     *     groups.
      * @param ?SandboxOptions $sandboxOptions how the sandbox is built and what code in it may
      *     reach; outbound network is blocked unless network or an allow list opens it
      * @param ?FloorControl $floorControl the model that controls the agent's floor, and how long
@@ -280,11 +281,11 @@ final readonly class Declaration
     }
 
     /**
-     * The groups of SDK functions the agent may call, read from the file parsed with mappings
-     * as objects, so `{}` is refused rather than sent as [] and wiping the stored groups. The
-     * mapping tools was before groups is refused with where each of its settings went. Only
-     * the form is checked here: the range of output_retention, and names used twice, are the
-     * router's to refuse.
+     * The groups of SDK functions that the agent can call. The input is the file, parsed with
+     * mappings as objects. Thus the code refuses `{}` and does not send it as []. An empty list
+     * [] removes the stored groups. The old tools mapping is refused, and the refusal tells
+     * where each of its settings moved. This code checks only the form. The router checks the
+     * range of output_retention and the names that two groups use.
      *
      * @return ?list<ToolGroup>
      */
@@ -352,7 +353,7 @@ final readonly class Declaration
     }
 
     /**
-     * A scalar as agent.yaml wrote it, for a refusal.
+     * Returns the text of a scalar as agent.yaml has it, for use in a refusal.
      */
     private static function shown(bool|int|float|string $value): string
     {
