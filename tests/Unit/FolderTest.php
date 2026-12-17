@@ -444,8 +444,8 @@ final class FolderTest extends TestCase
     }
 
     /**
-     * The generated types always write description and approval.title, so a definition without
-     * them sends empty text, as Go does. The router refuses both.
+     * The generated types always write description and approval.title. Thus a definition without
+     * them sends empty text. Go does the same. The router refuses both values.
      */
     public function testLeavesOutAToolDefinitionSettingWithNoValue(): void
     {

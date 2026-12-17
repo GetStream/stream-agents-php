@@ -289,9 +289,8 @@ final readonly class Declaration
      * [] removes the stored groups. The old tools mapping is refused, and the refusal tells
      * where each of its settings moved. The code also reads the definitions of each group. This
      * code checks only the form. The router checks the range of output_retention and the names
-     * that two groups use. It also checks the name of a definition against the tools of its
-     * group, a second definition of one name, the sizes of a definition and a blank approval
-     * title.
+     * that two groups use. The router also checks the definitions: the name against the tools of
+     * the group, a second definition of one name, the sizes and a blank approval title.
      *
      * @return ?list<ToolGroup>
      */
@@ -388,21 +387,22 @@ final readonly class Declaration
         if ($approval !== null && $approval !== '' && !$approval instanceof \stdClass) {
             throw new ConfigurationException("tool definition \"{$name}\": approval must be a mapping with a title");
         }
-        // A nested mapping stays an object, so an empty one is sent as {} and not [].
+        // A nested mapping stays an object.
+        // Thus an empty nested mapping is sent as {}.
         /** @var ?array<string, mixed> $schema */
         $schema = $parameters instanceof \stdClass ? get_object_vars($parameters) : null;
-        $asked = $approval instanceof \stdClass ? self::fields($approval, self::TOOL_APPROVAL_KEYS, 'approval') : null;
+        $approvalFields = $approval instanceof \stdClass ? self::fields($approval, self::TOOL_APPROVAL_KEYS, 'approval') : null;
 
         return new ToolDefinition(
             description: $description ?? '',
             name: $name,
             // The arguments are in the order of the checks.
-            approval: $asked === null ? null : new SessionToolApproval(
-                title: self::text($asked, 'title', $name, 'approval title') ?? '',
-                message: self::text($asked, 'message', $name, 'approval message'),
-                reasonArgument: self::text($asked, 'reason_argument', $name, 'approval reason_argument'),
-                allowTitle: self::text($asked, 'allow_title', $name, 'approval allow_title'),
-                declineTitle: self::text($asked, 'decline_title', $name, 'approval decline_title'),
+            approval: $approvalFields === null ? null : new SessionToolApproval(
+                title: self::text($approvalFields, 'title', $name, 'approval title') ?? '',
+                message: self::text($approvalFields, 'message', $name, 'approval message'),
+                reasonArgument: self::text($approvalFields, 'reason_argument', $name, 'approval reason_argument'),
+                allowTitle: self::text($approvalFields, 'allow_title', $name, 'approval allow_title'),
+                declineTitle: self::text($approvalFields, 'decline_title', $name, 'approval decline_title'),
             ),
             displayTitle: $title,
             parameters: $schema,
@@ -410,8 +410,8 @@ final readonly class Declaration
     }
 
     /**
-     * Returns the keys and values of a mapping. Refuses a key that is not in $keys; the refusal
-     * names the first unknown key in sort order. The label is the kind of mapping.
+     * Returns the keys and values of a mapping. Refuses a key that is not in $keys. The refusal
+     * gives the first unknown key in sort order. The label is the kind of mapping.
      *
      * @param list<string> $keys
      * @return array<mixed>
@@ -428,8 +428,8 @@ final readonly class Declaration
     }
 
     /**
-     * Returns the text of a scalar of a tool definition, or null when it is null or empty.
-     * Refuses a list or a mapping. The label is the setting in the refusal.
+     * Returns the text of a scalar in a tool definition. Returns null when the scalar is null or
+     * empty. Refuses a list or a mapping. The label is the name of the setting in the refusal.
      *
      * @param array<mixed> $fields
      */

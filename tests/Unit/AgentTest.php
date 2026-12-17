@@ -851,8 +851,8 @@ final class AgentTest extends TestCase
     }
 
     /**
-     * The tools of the last sync request, decoded with JSON objects as objects, so that {} and []
-     * stay apart.
+     * Returns the tools of the last sync request. It decodes each JSON object as an object. Thus
+     * {} and [] are different values.
      */
     private function sentTools(): mixed
     {
