@@ -8,6 +8,11 @@ namespace GetStream\Agents\Generated;
 
 use GetStream\Agents\Json;
 
+/**
+ * One model request of a turn. The error codes cancelled, refused and key_refused do not count
+ * against the health of the provider. A failure on a key of the app does not count either.
+ * Every other error code counts against the health of the provider.
+ */
 final readonly class ModelCallTiming
 {
     public function __construct(

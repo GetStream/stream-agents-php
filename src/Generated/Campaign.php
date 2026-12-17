@@ -8,6 +8,15 @@ namespace GetStream\Agents\Generated;
 
 use GetStream\Agents\Json;
 
+/**
+ * A campaign calls a list of contacts with one agent config. Examples of paused_reason:
+ * "telephony_suspended", "account_suspended", "insufficient_credits", "system_limit_reached",
+ * "spend_limit_reached", "user_limit_reached", "spend_check_unavailable". With
+ * stream_app_disconnected or stream_app_moved, the Stream app was disconnected or moved. With
+ * config_missing, the agent config was deleted. With session_refused, a session of the agent
+ * config cannot start. With voicemail_needs_exact_words, the step leaves a voicemail message.
+ * The agent config changed to speech-to-speech.
+ */
 final readonly class Campaign
 {
     public function __construct(
@@ -32,7 +41,7 @@ final readonly class Campaign
         // The time when the campaign had no more contacts to call.
         public ?\DateTimeImmutable $completedAt = null,
         public ?\DateTimeImmutable $launchedAt = null,
-        // The code of the refusal that made the router pause the campaign. Examples: "telephony_suspended", "account_...
+        // The code of the refusal that made the router pause the campaign. It is absent if the campaign is not paused...
         public ?string $pausedReason = null,
         // The time when the campaign starts to call, as set at launch.
         public ?\DateTimeImmutable $startAt = null,

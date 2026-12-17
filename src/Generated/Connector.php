@@ -39,12 +39,15 @@ final readonly class Connector
         // Deprecated: use tool_sources.
         /** @var list<ConnectorSource> */
         public array $sources,
+        // The owner types that a connection to the connector can have. When you create a connection, set owner.type t...
+        /** @var list<ConnectionOwnerType|string> */
+        public array $owners,
         // The sources of the tools of the connector. Each item shows only the kind of the source. A custom connector...
         /** @var list<ConnectorSource>|null */
         public ?array $toolSources = null,
         public ?string $category = null,
         public ?string $description = null,
-        // The provider app of the customer that signs the events of this channel. Set its ID and secret as provider_a...
+        // Your own app at the provider. It sends its events to the router. Set its ID and secret as provider_app_id a...
         public ?ConnectorProviderAppFields $providerApp = null,
         // The redirect URI to register in the OAuth client at the provider. After a consent, the provider sends the b...
         public ?string $redirectUri = null,
@@ -95,6 +98,7 @@ final readonly class Connector
             schemes: Json::strings($data, 'schemes'),
             scopes: Json::strings($data, 'scopes'),
             sources: array_map(ConnectorSource::fromArray(...), Json::objects($data, 'sources')),
+            owners: Json::enums($data, 'owners', ConnectionOwnerType::class),
             toolSources: array_key_exists('tool_sources', $data) && $data['tool_sources'] !== null ? array_map(ConnectorSource::fromArray(...), Json::objects($data, 'tool_sources')) : null,
             category: array_key_exists('category', $data) && $data['category'] !== null ? Json::string($data, 'category') : null,
             description: array_key_exists('description', $data) && $data['description'] !== null ? Json::string($data, 'description') : null,
@@ -134,6 +138,7 @@ final readonly class Connector
         $out['schemes'] = $this->schemes;
         $out['scopes'] = $this->scopes;
         $out['sources'] = array_map(static fn (ConnectorSource $each): array => $each->toArray(), $this->sources);
+        $out['owners'] = Json::enumValues($this->owners);
         if ($this->toolSources !== null) {
             $out['tool_sources'] = array_map(static fn (ConnectorSource $each): array => $each->toArray(), $this->toolSources);
         }

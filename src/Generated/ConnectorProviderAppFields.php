@@ -9,7 +9,8 @@ namespace GetStream\Agents\Generated;
 use GetStream\Agents\Json;
 
 /**
- * The provider app of the customer that the router uses to verify the events of a channel.
+ * Your own app at the provider. The router checks the events of this app with its signing
+ * secret.
  */
 final readonly class ConnectorProviderAppFields
 {

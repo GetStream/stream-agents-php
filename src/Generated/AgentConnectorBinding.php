@@ -10,7 +10,10 @@ use GetStream\Agents\Json;
 
 /**
  * A connector whose tools an agent config can use, under an alias. The binding allows the
- * tools in tools, each pinned to a schema digest, or the tools that match tool_patterns.
+ * tools in tools, each pinned to a schema digest, or the tools that match tool_patterns. For a
+ * tool in require_approval, if nobody can approve, the router refuses the call at once. Nobody
+ * can approve in an incognito session or in a session for an MCP event. If a person declines
+ * or does not answer in 10 minutes, the router does not send the call.
  */
 final readonly class AgentConnectorBinding
 {
