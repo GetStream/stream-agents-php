@@ -11,11 +11,11 @@ use GetStream\Agents\Json;
 final readonly class ErrorDetail
 {
     public function __construct(
-        // The code of the failure, for a program. Each type has a default code: invalid_request, unauthenticated, for...
+        // The code that identifies the failure. A program reads this code to select what to do. Each code has a secti...
         public string $code,
-        // Deprecated: always empty.
+        // The URL of the section of the code on https://getstream.io/agents/docs/api/errors/.
         public string $docUrl,
-        // The description of the failure, for a person. The text can change. A program must use code.
+        // The text that tells a person what failed. The text can change, so a program must not read it. A program mus...
         public string $message,
         public ErrorType|string $type,
         // The fields of the request that caused the failure, with any code. Each key is the path of a field in the re...

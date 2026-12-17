@@ -14,7 +14,7 @@ use GetStream\Agents\Json;
 final readonly class ConnectionValidationRequest
 {
     public function __construct(
-        // The names of the tools for which the router checks the granted scopes. Each name must be a tool of the conn...
+        // The names of the tools to check the granted scopes for. Leave it out to check every tool the connection lis...
         /** @var list<string>|null */
         public ?array $tools = null,
     ) {

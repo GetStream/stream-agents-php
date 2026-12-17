@@ -15,9 +15,6 @@ use GetStream\Agents\Json;
 final readonly class TtsOptions
 {
     public function __construct(
-        // A chunk schedule for a live voice, as character counts. If you set it, the router selects only a model that...
-        /** @var list<int>|null */
-        public ?array $chunkSchedule = null,
         public ?DataPolicy $dataPolicy = null,
         // The emotion of the voice. If you set it, the router selects only a model that supports emotions.
         public ?string $emotion = null,
@@ -57,7 +54,6 @@ final readonly class TtsOptions
     public static function fromArray(array $data): self
     {
         return new self(
-            chunkSchedule: array_key_exists('chunk_schedule', $data) && $data['chunk_schedule'] !== null ? Json::ints($data, 'chunk_schedule') : null,
             dataPolicy: array_key_exists('data_policy', $data) && $data['data_policy'] !== null ? DataPolicy::fromArray(Json::object($data, 'data_policy')) : null,
             emotion: array_key_exists('emotion', $data) && $data['emotion'] !== null ? Json::string($data, 'emotion') : null,
             format: array_key_exists('format', $data) && $data['format'] !== null ? Json::string($data, 'format') : null,
@@ -83,9 +79,6 @@ final readonly class TtsOptions
     public function toArray(): array
     {
         $out = [];
-        if ($this->chunkSchedule !== null) {
-            $out['chunk_schedule'] = $this->chunkSchedule;
-        }
         if ($this->dataPolicy !== null) {
             $out['data_policy'] = $this->dataPolicy->toArray();
         }
