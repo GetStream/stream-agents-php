@@ -12,7 +12,9 @@ use GetStream\Agents\Generated\FloorControl;
 use GetStream\Agents\Generated\Greeting;
 use GetStream\Agents\Generated\GreetingMode;
 use GetStream\Agents\Generated\SandboxOptions;
+use GetStream\Agents\Generated\SessionToolApproval;
 use GetStream\Agents\Generated\SessionVideo;
+use GetStream\Agents\Generated\ToolDefinition;
 use GetStream\Agents\Generated\ToolGroup;
 use GetStream\Agents\Generated\ToolLoading;
 
@@ -26,7 +28,9 @@ final readonly class Declaration
 {
     private const array STRINGS = ['name', 'description', 'mode', 'stt', 'tts', 'voice', 'llm', 'harness', 'subagent', 'search', 'sandbox'];
     private const array LISTS = ['keyterms'];
-    private const array TOOL_GROUP_KEYS = ['name', 'tools', 'loading', 'output_retention'];
+    private const array TOOL_GROUP_KEYS = ['name', 'tools', 'loading', 'output_retention', 'definitions'];
+    private const array TOOL_DEFINITION_KEYS = ['name', 'description', 'parameters', 'display_title', 'approval'];
+    private const array TOOL_APPROVAL_KEYS = ['title', 'message', 'reason_argument', 'allow_title', 'decline_title'];
     private const string TOOL_GROUP_NAME_FORM = 'name is a lowercase letter, then up to 62 lowercase letters, digits, - or _';
     private const string TOOL_OUTPUT_RETENTION_FORM = 'output_retention is none, a number of hours such as 12h, or a number of days such as 30d';
 
@@ -283,8 +287,10 @@ final readonly class Declaration
      * The groups of SDK functions that the agent can call. The input is the file, parsed with
      * mappings as objects. Thus the code refuses `{}` and does not send it as []. An empty list
      * [] removes the stored groups. The old tools mapping is refused, and the refusal tells
-     * where each of its settings moved. This code checks only the form. The router checks the
-     * range of output_retention and the names that two groups use.
+     * where each of its settings moved. The code also reads the definitions of each group. This
+     * code checks only the form. The router checks the range of output_retention and the names
+     * that two groups use. The router also checks the definitions: the name against the tools of
+     * the group, a second definition of one name, the sizes and a blank approval title.
      *
      * @return ?list<ToolGroup>
      */
@@ -307,12 +313,7 @@ final readonly class Declaration
         if (!$group instanceof \stdClass) {
             throw new ConfigurationException('a tool group is a mapping with a name and its tools');
         }
-        $fields = get_object_vars($group);
-        $unknown = array_values(array_diff(array_map(strval(...), array_keys($fields)), self::TOOL_GROUP_KEYS));
-        sort($unknown);
-        if ($unknown !== []) {
-            throw new ConfigurationException("unknown tool group setting: {$unknown[0]}");
-        }
+        $fields = self::fields($group, self::TOOL_GROUP_KEYS, 'tool group');
         $name = $fields['name'] ?? null;
         if ($name === null || $name === '') {
             throw new ConfigurationException('a tool group needs a name');
@@ -348,7 +349,100 @@ final readonly class Declaration
                 . (is_scalar($retention) ? ', not "' . self::shown($retention) . '"' : ''));
         }
 
-        return new ToolGroup(name: $name, tools: $tools, loading: $listed, outputRetention: $retention);
+        $definitions = $fields['definitions'] ?? null;
+        if ($definitions === '') {
+            $definitions = null;
+        }
+        if ($definitions !== null && (!is_array($definitions) || !array_is_list($definitions))) {
+            throw new ConfigurationException("tool group \"{$name}\": definitions must be a list, one mapping for each function");
+        }
+
+        return new ToolGroup(
+            name: $name,
+            tools: $tools,
+            loading: $listed,
+            outputRetention: $retention,
+            definitions: $definitions === null || $definitions === [] ? null : array_map(static fn (mixed $definition) => self::toolDefinition($name, $definition), $definitions),
+        );
+    }
+
+    private static function toolDefinition(string $group, mixed $definition): ToolDefinition
+    {
+        if (!$definition instanceof \stdClass) {
+            throw new ConfigurationException("tool group \"{$group}\": a tool definition is a mapping with a name and a description");
+        }
+        $fields = self::fields($definition, self::TOOL_DEFINITION_KEYS, 'tool definition');
+        $name = $fields['name'] ?? null;
+        if ($name === null || $name === '' || !is_scalar($name)) {
+            throw new ConfigurationException("tool group \"{$group}\": a tool definition needs a name");
+        }
+        $name = self::shown($name);
+        $description = self::text($fields, 'description', $name, 'description');
+        $title = self::text($fields, 'display_title', $name, 'display_title');
+        $parameters = $fields['parameters'] ?? null;
+        if ($parameters !== null && $parameters !== '' && !$parameters instanceof \stdClass) {
+            throw new ConfigurationException("tool definition \"{$name}\": parameters must be a JSON Schema object, such as {type: object}");
+        }
+        $approval = $fields['approval'] ?? null;
+        if ($approval !== null && $approval !== '' && !$approval instanceof \stdClass) {
+            throw new ConfigurationException("tool definition \"{$name}\": approval must be a mapping with a title");
+        }
+        // A nested mapping stays an object.
+        // Thus an empty nested mapping is sent as {}.
+        /** @var ?array<string, mixed> $schema */
+        $schema = $parameters instanceof \stdClass ? get_object_vars($parameters) : null;
+        $approvalFields = $approval instanceof \stdClass ? self::fields($approval, self::TOOL_APPROVAL_KEYS, 'approval') : null;
+
+        return new ToolDefinition(
+            description: $description ?? '',
+            name: $name,
+            // The arguments are in the order of the checks.
+            approval: $approvalFields === null ? null : new SessionToolApproval(
+                title: self::text($approvalFields, 'title', $name, 'approval title') ?? '',
+                message: self::text($approvalFields, 'message', $name, 'approval message'),
+                reasonArgument: self::text($approvalFields, 'reason_argument', $name, 'approval reason_argument'),
+                allowTitle: self::text($approvalFields, 'allow_title', $name, 'approval allow_title'),
+                declineTitle: self::text($approvalFields, 'decline_title', $name, 'approval decline_title'),
+            ),
+            displayTitle: $title,
+            parameters: $schema,
+        );
+    }
+
+    /**
+     * Returns the keys and values of a mapping. Refuses a key that is not in $keys. The refusal
+     * gives the first unknown key in sort order. The label is the kind of mapping.
+     *
+     * @param list<string> $keys
+     * @return array<mixed>
+     */
+    private static function fields(\stdClass $mapping, array $keys, string $label): array
+    {
+        $fields = get_object_vars($mapping);
+        $unknown = array_values(array_diff(array_map(strval(...), array_keys($fields)), $keys));
+        sort($unknown);
+        if ($unknown !== []) {
+            throw new ConfigurationException("unknown {$label} setting: {$unknown[0]}");
+        }
+        return $fields;
+    }
+
+    /**
+     * Returns the text of a scalar in a tool definition. Returns null when the scalar is null or
+     * empty. Refuses a list or a mapping. The label is the name of the setting in the refusal.
+     *
+     * @param array<mixed> $fields
+     */
+    private static function text(array $fields, string $key, string $definition, string $label): ?string
+    {
+        $value = $fields[$key] ?? null;
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_scalar($value)) {
+            throw new ConfigurationException("tool definition \"{$definition}\": {$label} must be text");
+        }
+        return self::shown($value);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace GetStream\Agents\Tests\Unit;
 use GetStream\Agents\Exception\ConfigurationException;
 use GetStream\Agents\Folder;
 use GetStream\Agents\Generated\GreetingMode;
+use GetStream\Agents\Generated\ToolDefinition;
 use GetStream\Agents\Generated\ToolGroup;
 use GetStream\Agents\Json;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,6 +15,9 @@ use PHPUnit\Framework\TestCase;
 
 final class FolderTest extends TestCase
 {
+    private const string DEFINITIONS_OF = "name: jean\ntools:\n  - name: device\n    tools: [get_location]\n    definitions:";
+    private const string ITEM = "\n      - ";
+
     private string $dir;
 
     protected function setUp(): void
@@ -280,7 +284,6 @@ final class FolderTest extends TestCase
         yield 'item scalar' => ["tools:\n  - lookup_order\n", 'a tool group is a mapping with a name and its tools'];
         yield 'item null' => ["tools:\n  - ~\n", 'a tool group is a mapping with a name and its tools'];
         yield 'unknown key' => ["tools:\n  - name: orders\n    tools: [a]\n    foo: 1\n", 'unknown tool group setting: foo'];
-        yield 'definitions' => ["tools:\n  - name: orders\n    tools: [a]\n    definitions: []\n", 'unknown tool group setting: definitions'];
         yield 'no name' => ["tools:\n  - tools: [a]\n", 'a tool group needs a name'];
         yield 'upper-case name' => ["tools:\n  - name: Orders\n    tools: [a]\n", 'tool group "Orders": name is a lowercase letter, then up to 62 lowercase letters, digits, - or _'];
         yield 'number name' => ["tools:\n  - name: 7\n    tools: [a]\n", 'tool group "7": name is a lowercase letter, then up to 62 lowercase letters, digits, - or _'];
@@ -358,6 +361,143 @@ final class FolderTest extends TestCase
         } catch (ConfigurationException $refused) {
             self::assertStringEndsWith("agent.yaml: {$reason}", $refused->getMessage());
         }
+    }
+
+    /**
+     * Every SDK refuses the rows up to "list approval title" with the same reasons.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refusedToolDefinitions(): iterable
+    {
+        yield 'scalar' => [' get_location', 'tool group "device": definitions must be a list, one mapping for each function'];
+        yield 'mapping' => [' {name: get_location}', 'tool group "device": definitions must be a list, one mapping for each function'];
+        yield 'item scalar' => [self::ITEM . 'get_location', 'tool group "device": a tool definition is a mapping with a name and a description'];
+        yield 'item null' => [self::ITEM . '~', 'tool group "device": a tool definition is a mapping with a name and a description'];
+        yield 'unknown key' => [self::ITEM . '{name: get_location, summary: Where.}', 'unknown tool definition setting: summary'];
+        yield 'two unknown keys' => [self::ITEM . '{name: get_location, zeta: 1, beta: 2}', 'unknown tool definition setting: beta'];
+        yield 'no name' => [self::ITEM . '{description: Where.}', 'tool group "device": a tool definition needs a name'];
+        yield 'empty name' => [self::ITEM . '{name: "", description: Where.}', 'tool group "device": a tool definition needs a name'];
+        yield 'null name' => [self::ITEM . '{name: ~, description: Where.}', 'tool group "device": a tool definition needs a name'];
+        yield 'list name' => [self::ITEM . '{name: [a], description: Where.}', 'tool group "device": a tool definition needs a name'];
+        yield 'list description' => [self::ITEM . '{name: get_location, description: [a]}', 'tool definition "get_location": description must be text'];
+        yield 'mapping display_title' => [self::ITEM . '{name: get_location, display_title: {a: b}}', 'tool definition "get_location": display_title must be text'];
+        yield 'scalar parameters' => [self::ITEM . '{name: get_location, parameters: object}', 'tool definition "get_location": parameters must be a JSON Schema object, such as {type: object}'];
+        yield 'list parameters' => [self::ITEM . '{name: get_location, parameters: [a]}', 'tool definition "get_location": parameters must be a JSON Schema object, such as {type: object}'];
+        yield 'scalar approval' => [self::ITEM . '{name: get_location, approval: Share it}', 'tool definition "get_location": approval must be a mapping with a title'];
+        yield 'unknown approval key' => [self::ITEM . '{name: get_location, approval: {title: Share it, button: Yes}}', 'unknown approval setting: button'];
+        yield 'list approval title' => [self::ITEM . '{name: get_location, approval: {title: [a]}}', 'tool definition "get_location": approval title must be text'];
+        yield 'mapping approval title' => [self::ITEM . '{name: get_location, approval: {title: {a: b}}}', 'tool definition "get_location": approval title must be text'];
+        foreach (['message', 'reason_argument', 'allow_title', 'decline_title'] as $key) {
+            yield "list approval {$key}" => [self::ITEM . "{name: get_location, approval: {title: Share it, {$key}: [a]}}", "tool definition \"get_location\": approval {$key} must be text"];
+            yield "mapping approval {$key}" => [self::ITEM . "{name: get_location, approval: {title: Share it, {$key}: {a: b}}}", "tool definition \"get_location\": approval {$key} must be text"];
+        }
+    }
+
+    #[DataProvider('refusedToolDefinitions')]
+    public function testRefusesAToolDefinitionItCannotReadWithItsReason(string $definitions, string $reason): void
+    {
+        $this->write('agent.yaml', self::DEFINITIONS_OF . $definitions . "\n");
+
+        try {
+            Folder::load($this->dir);
+            self::fail('the tool definition was read');
+        } catch (ConfigurationException $refused) {
+            self::assertStringEndsWith("agent.yaml: {$reason}", $refused->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function emptyDefinitions(): iterable
+    {
+        yield 'empty list' => [' []'];
+        yield 'null' => [' ~'];
+        yield 'no value' => [''];
+        yield 'empty text' => [' ""'];
+    }
+
+    #[DataProvider('emptyDefinitions')]
+    public function testLeavesOutAnEmptyDefinitionsList(string $definitions): void
+    {
+        $this->write('agent.yaml', self::DEFINITIONS_OF . $definitions . "\n");
+
+        $tools = Folder::load($this->dir)->settings->tools ?? [];
+
+        self::assertCount(1, $tools);
+        self::assertNull($tools[0]->definitions);
+    }
+
+    public function testReadsToolDefinitionTextsAsWritten(): void
+    {
+        $this->write('agent.yaml', self::DEFINITIONS_OF . self::ITEM . "name: get_location\n        description: Where the person is.\n        display_title: Checking your location\n"
+            . '        approval: {title: Share your location?, message: Only your city., reason_argument: purpose, allow_title: Share, decline_title: Not now}'
+            . self::ITEM . "{name: 7, description: 42}\n");
+
+        self::assertSame([
+            ['description' => 'Where the person is.', 'name' => 'get_location',
+                'approval' => ['title' => 'Share your location?', 'allow_title' => 'Share', 'decline_title' => 'Not now', 'message' => 'Only your city.', 'reason_argument' => 'purpose'],
+                'display_title' => 'Checking your location'],
+            ['description' => '42', 'name' => '7'],
+        ], array_map(static fn (ToolDefinition $definition) => $definition->toArray(), $this->definitions()));
+    }
+
+    /**
+     * The generated types always write description and approval.title. Thus a definition without
+     * them sends empty text. Go does the same. The router refuses both values.
+     */
+    public function testLeavesOutAToolDefinitionSettingWithNoValue(): void
+    {
+        $this->write('agent.yaml', self::DEFINITIONS_OF . self::ITEM . "name: get_location\n        description: \"\"\n        display_title: ~\n        parameters:\n        approval:"
+            . self::ITEM . '{name: list_events, parameters: "", approval: ""}'
+            . self::ITEM . "{name: find, approval: {}}\n");
+
+        self::assertSame([
+            ['description' => '', 'name' => 'get_location'],
+            ['description' => '', 'name' => 'list_events'],
+            ['description' => '', 'name' => 'find', 'approval' => ['title' => '']],
+        ], array_map(static fn (ToolDefinition $definition) => $definition->toArray(), $this->definitions()));
+    }
+
+    public function testToolDefinitionParametersHaveTheirYamlTypes(): void
+    {
+        $this->write('agent.yaml', self::DEFINITIONS_OF . self::ITEM . "name: get_location\n        parameters:\n"
+            . "          n: ~\n          e:\n          b1: true\n          b2: FALSE\n          i: 42\n          neg: -3\n          o: 0o17\n          h: 0x1F\n"
+            . "          f: 1.5\n          x: 1e3\n          d: .5\n          s1: \"7\"\n          s2: !!str true\n          s3: yes\n          s4: on\n          s5: 0xwallet\n"
+            . "          list: [1, a, true]\n          nested: {k: v}\n          emp: {}\n          7: seven\n");
+
+        $definitions = $this->definitions();
+        self::assertCount(1, $definitions);
+        $parameters = $definitions[0]->parameters ?? [];
+
+        self::assertEquals(
+            json_decode('{"n":null,"e":null,"b1":true,"b2":false,"i":42,"neg":-3,"o":15,"h":31,"f":1.5,"x":1000,"d":0.5,"s1":"7","s2":"true","s3":"yes","s4":"on","s5":"0xwallet","list":[1,"a",true],"nested":{"k":"v"},"emp":{},"7":"seven"}'),
+            json_decode(Json::encode($definitions[0]->toArray()['parameters'] ?? null)),
+        );
+        self::assertSame(42, $parameters['i']);
+        self::assertSame(15, $parameters['o']);
+        self::assertSame(31, $parameters['h']);
+        self::assertSame(1.5, $parameters['f']);
+        self::assertTrue($parameters['b1']);
+        self::assertSame('7', $parameters['s1']);
+        self::assertSame('true', $parameters['s2']);
+        self::assertNull($parameters['n']);
+    }
+
+    public function testLoadsToolDefinitionsThatUseAnAlias(): void
+    {
+        $this->write('agent.yaml', self::DEFINITIONS_OF
+            . self::ITEM . "name: get_location\n        description: &d Where.\n        parameters: &p {type: object, required: [purpose]}\n        approval: &a {title: Share?}"
+            . self::ITEM . "name: list_events\n        description: *d\n        parameters: *p\n        approval: *a\n");
+
+        $definitions = $this->definitions();
+
+        self::assertCount(2, $definitions);
+        self::assertEquals(
+            json_decode('{"name":"list_events","description":"Where.","parameters":{"type":"object","required":["purpose"]},"approval":{"title":"Share?"}}'),
+            json_decode(Json::encode($definitions[1]->toArray())),
+        );
     }
 
     #[DataProvider('refusedConnectors')]
@@ -746,5 +886,15 @@ final class FolderTest extends TestCase
             mkdir(dirname($path), 0o777, true);
         }
         file_put_contents($path, $contents);
+    }
+
+    /**
+     * @return list<ToolDefinition> the definitions of the one tool group in agent.yaml
+     */
+    private function definitions(): array
+    {
+        $tools = Folder::load($this->dir)->settings->tools ?? [];
+        self::assertCount(1, $tools);
+        return $tools[0]->definitions ?? [];
     }
 }
