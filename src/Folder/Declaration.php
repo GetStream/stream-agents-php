@@ -13,6 +13,8 @@ use GetStream\Agents\Generated\Greeting;
 use GetStream\Agents\Generated\GreetingMode;
 use GetStream\Agents\Generated\SandboxOptions;
 use GetStream\Agents\Generated\SessionVideo;
+use GetStream\Agents\Generated\ToolGroup;
+use GetStream\Agents\Generated\ToolLoading;
 
 /**
  * What agent.yaml declares: what the agent is called and what it runs on.
@@ -24,6 +26,9 @@ final readonly class Declaration
 {
     private const array STRINGS = ['name', 'description', 'mode', 'stt', 'tts', 'voice', 'llm', 'harness', 'subagent', 'search', 'sandbox'];
     private const array LISTS = ['keyterms'];
+    private const array TOOL_GROUP_KEYS = ['name', 'tools', 'loading', 'output_retention'];
+    private const string TOOL_GROUP_NAME_FORM = 'name is a lowercase letter, then up to 62 lowercase letters, digits, - or _';
+    private const string TOOL_OUTPUT_RETENTION_FORM = 'output_retention is none, a number of hours such as 12h, or a number of days such as 30d';
 
     /**
      * @param ?string $sts null when the declaration says nothing, empty when it turns it off
@@ -34,6 +39,9 @@ final readonly class Declaration
      * @param array<string, string> $tags
      * @param ?list<Connector> $connectors null when the declaration says nothing, which leaves
      *     the stored bindings; empty when it lists none, which removes them
+     * @param ?list<ToolGroup> $tools The groups of SDK functions that the agent can call. This
+     *     is null when agent.yaml has no tools setting or a null one. Then the stored groups do
+     *     not change. This is empty for `tools: []`. Then the router removes the stored groups.
      * @param ?SandboxOptions $sandboxOptions how the sandbox is built and what code in it may
      *     reach; outbound network is blocked unless network or an allow list opens it
      * @param ?FloorControl $floorControl the model that controls the agent's floor, and how long
@@ -60,6 +68,7 @@ final readonly class Declaration
         public ?SessionVideo $video = null,
         public ?AgentDispatch $dispatch = null,
         public ?array $connectors = null,
+        public ?array $tools = null,
         public ?SandboxOptions $sandboxOptions = null,
         public ?FloorControl $floorControl = null,
     ) {
@@ -85,6 +94,7 @@ final readonly class Declaration
 
         $values = [];
         $connectors = null;
+        $tools = null;
         $floorControl = null;
         foreach ($parsed as $key => $value) {
             $key = (string) $key;
@@ -108,6 +118,8 @@ final readonly class Declaration
                 self::refuseReplaced($mapped instanceof \stdClass ? $mapped->plugins : $value);
             } elseif ($key === 'connectors') {
                 $connectors = self::connectors($mapped instanceof \stdClass ? $mapped->connectors : $value);
+            } elseif ($key === 'tools') {
+                $tools = self::tools($mapped instanceof \stdClass ? $mapped->tools : $value);
             } elseif ($key === 'floor_control') {
                 $floorControl = self::floorControl($mapped instanceof \stdClass ? $mapped->floor_control : $value);
             } else {
@@ -134,6 +146,7 @@ final readonly class Declaration
             video: ($values['video'] ?? null) instanceof SessionVideo ? $values['video'] : null,
             dispatch: ($values['dispatch'] ?? null) instanceof AgentDispatch ? $values['dispatch'] : null,
             connectors: $connectors,
+            tools: $tools,
             sandboxOptions: ($values['sandbox_options'] ?? null) instanceof SandboxOptions ? $values['sandbox_options'] : null,
             floorControl: $floorControl,
         );
@@ -264,6 +277,86 @@ final readonly class Declaration
             throw new ConfigurationException('connectors must be a list');
         }
         return array_map(Connector::fromYaml(...), $value);
+    }
+
+    /**
+     * The groups of SDK functions that the agent can call. The input is the file, parsed with
+     * mappings as objects. Thus the code refuses `{}` and does not send it as []. An empty list
+     * [] removes the stored groups. The old tools mapping is refused, and the refusal tells
+     * where each of its settings moved. This code checks only the form. The router checks the
+     * range of output_retention and the names that two groups use.
+     *
+     * @return ?list<ToolGroup>
+     */
+    private static function tools(mixed $value): ?array
+    {
+        if ($value === null) {
+            return null;
+        }
+        if ($value instanceof \stdClass) {
+            throw new ConfigurationException('tools is a list of groups, each with a name and its tools, such as - {name: booking, loading: full, tools: [lookup_booking]}; progressive: true is now loading: summary, and output_retention moves onto each group');
+        }
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new ConfigurationException('tools must be a list of groups');
+        }
+        return array_map(self::toolGroup(...), $value);
+    }
+
+    private static function toolGroup(mixed $group): ToolGroup
+    {
+        if (!$group instanceof \stdClass) {
+            throw new ConfigurationException('a tool group is a mapping with a name and its tools');
+        }
+        $fields = get_object_vars($group);
+        $unknown = array_values(array_diff(array_map(strval(...), array_keys($fields)), self::TOOL_GROUP_KEYS));
+        sort($unknown);
+        if ($unknown !== []) {
+            throw new ConfigurationException("unknown tool group setting: {$unknown[0]}");
+        }
+        $name = $fields['name'] ?? null;
+        if ($name === null || $name === '') {
+            throw new ConfigurationException('a tool group needs a name');
+        }
+        if (!is_string($name) || preg_match('/^[a-z][a-z0-9_-]{0,62}$/D', $name) !== 1) {
+            throw new ConfigurationException(is_scalar($name)
+                ? 'tool group "' . self::shown($name) . '": ' . self::TOOL_GROUP_NAME_FORM
+                : 'a tool group ' . self::TOOL_GROUP_NAME_FORM);
+        }
+        $written = $fields['tools'] ?? null;
+        if (!is_array($written) || $written === []) {
+            throw new ConfigurationException("tool group \"{$name}\" names no tools");
+        }
+        $tools = [];
+        foreach ($written as $tool) {
+            if (!is_string($tool)) {
+                throw new ConfigurationException("tool group \"{$name}\" should name its tools as text");
+            }
+            $tools[] = $tool;
+        }
+        $loading = $fields['loading'] ?? null;
+        $listed = is_string($loading) ? ToolLoading::tryFrom($loading) : null;
+        if ($listed === null && $loading !== null && $loading !== '') {
+            throw new ConfigurationException("tool group \"{$name}\": loading is full, summary, deferred"
+                . (is_scalar($loading) ? ', not "' . self::shown($loading) . '"' : ''));
+        }
+        $retention = $fields['output_retention'] ?? null;
+        if ($retention === '') {
+            $retention = null;
+        }
+        if ($retention !== null && (!is_string($retention) || preg_match('/^(none|[1-9][0-9]*[hd])$/D', $retention) !== 1)) {
+            throw new ConfigurationException("tool group \"{$name}\": " . self::TOOL_OUTPUT_RETENTION_FORM
+                . (is_scalar($retention) ? ', not "' . self::shown($retention) . '"' : ''));
+        }
+
+        return new ToolGroup(name: $name, tools: $tools, loading: $listed, outputRetention: $retention);
+    }
+
+    /**
+     * Returns the text of a scalar as agent.yaml has it, for use in a refusal.
+     */
+    private static function shown(bool|int|float|string $value): string
+    {
+        return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
     }
 
     /**

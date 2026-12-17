@@ -508,6 +508,35 @@ final class AgentTest extends TestCase
         self::assertArrayNotHasKey('connectors', $this->router->to('POST', '/v1/agents/sync')[0]->json());
     }
 
+    public function testSyncSendsTheToolGroupsAgentYamlDeclares(): void
+    {
+        $this->folder();
+
+        $sent = $this->syncDeclaring("tools:\n  - name: orders\n    tools: [lookup_order]\n"
+            . "  - name: billing\n    loading: summary\n    output_retention: 30d\n    tools: [refund, invoice]\n");
+
+        self::assertEquals([
+            ['name' => 'orders', 'tools' => ['lookup_order']],
+            ['name' => 'billing', 'loading' => 'summary', 'output_retention' => '30d', 'tools' => ['refund', 'invoice']],
+        ], $sent['tools']);
+    }
+
+    public function testSyncSendsNoToolsWhenAgentYamlHasNone(): void
+    {
+        $this->folder();
+
+        foreach (['', "tools:\n"] as $yaml) {
+            self::assertArrayNotHasKey('tools', $this->syncDeclaring($yaml), $yaml);
+        }
+    }
+
+    public function testSyncSendsAnEmptyToolsListToClearTheGroups(): void
+    {
+        $this->folder();
+
+        self::assertSame([], $this->syncDeclaring("tools: []\n")['tools']);
+    }
+
     public function testSyncSendsAnEmptyListToClearTheBindings(): void
     {
         $this->folder();
@@ -750,6 +779,22 @@ final class AgentTest extends TestCase
     private function edge(): Edge
     {
         return new Edge('key', str_repeat('s', 32), $this->router->url);
+    }
+
+    /**
+     * @return array<string, mixed> the body of the sync request that the method sends
+     */
+    private function syncDeclaring(string $yaml): array
+    {
+        $before = count($this->router->to('POST', '/v1/agents/sync'));
+        file_put_contents($this->dir . '/agent.yaml', "name: jean\n" . $yaml);
+        $this->router->answer('POST', '/v1/agents/sync', 200, ['unchanged' => false, 'config' => Rows::config('cfg_1', 'jean')]);
+
+        (new Agent(folder: $this->dir, client: $this->router->client()))->sync();
+
+        $sent = $this->router->to('POST', '/v1/agents/sync');
+        self::assertCount($before + 1, $sent);
+        return $sent[$before]->json();
     }
 
     /**
