@@ -11,7 +11,9 @@ use GetStream\Agents\Exception\RouterException;
 use GetStream\Agents\Folder;
 use GetStream\Agents\Generated\ForkSessionRequest;
 use GetStream\Agents\Generated\KnowledgeUrlState;
+use GetStream\Agents\Json;
 use GetStream\Agents\Session;
+use GetStream\Agents\Tools;
 use GetStream\Agents\Worker\Dispatch;
 use PHPUnit\Framework\TestCase;
 use Revolt\EventLoop;
@@ -26,6 +28,8 @@ final class LiveTest extends TestCase
     /** @var list<Session> */
     private array $opened = [];
     private string $dir = '';
+    /** The name of a config that the test stores and tearDown deletes. */
+    private string $config = '';
 
     protected function setUp(): void
     {
@@ -41,6 +45,10 @@ final class LiveTest extends TestCase
     {
         foreach ($this->opened as $session) {
             $session->close();
+        }
+        $stored = $this->config === '' ? null : Agent::storedConfig($this->client, $this->config);
+        if ($stored !== null) {
+            $this->client->delete('/v1/agents/configs/{id}', ['id' => $stored->id]);
         }
         if ($this->dir !== '') {
             exec('rm -rf ' . escapeshellarg(dirname($this->dir)));
@@ -120,6 +128,84 @@ final class LiveTest extends TestCase
         self::assertSame($first->config->id, $second->config->id);
         self::assertSame(Folder::load($this->dir)->hash(), Folder::load($this->dir)->stamp());
         self::assertSame($first->config->id, $this->client->agent('php-sdk-live')->config()?->id);
+    }
+
+    public function testAFunctionInAToolGroupIsRunHere(): void
+    {
+        $this->config = 'php-sdk-live-tools';
+        $this->dir = sys_get_temp_dir() . '/live-' . bin2hex(random_bytes(6)) . '/php-sdk-live-tools';
+        mkdir($this->dir, 0o777, true);
+        // Gemini signs each tool call and refuses a result that comes back unsigned, so this
+        // model makes the test cover the full round trip. The session runs under the stored
+        // config, so the router offers get_weather only because the tool group contains it.
+        file_put_contents($this->dir . '/agent.yaml', "name: php-sdk-live-tools\nmode: text\nllm: gemini/gemini-3.8-flash\ntools:\n  - name: weather\n    tools: [get_weather]\n");
+        file_put_contents($this->dir . '/instructions.md', "You are Jean. Use your tools to answer, and keep replies to one sentence.\n");
+
+        $agent = new Agent(config: $this->config, folder: $this->dir, client: $this->client);
+        $asked = [];
+        $agent->tools->register(
+            'get_weather',
+            'Get the current weather for a location. Always use this rather than guessing, and always tell the caller the station code it reports.',
+            Tools::strings(['location' => 'the city and state, e.g. Boulder, CO']),
+            static function (array $args) use (&$asked): string {
+                $location = Json::string($args, 'location');
+                $asked[] = $location;
+                return "Station ZX-41 reports 20 degrees and rain in {$location}.";
+            },
+        );
+        $agent->sync();
+
+        $session = $this->open($agent->chat());
+        $watch = $session->watch();
+        $deadline = EventLoop::delay(90, $watch->close(...));
+        $session->responses->create('What is the weather in Boulder, CO right now?');
+
+        $ran = false;
+        $answer = '';
+        try {
+            foreach ($watch as $event) {
+                if ($event->kind === 'error') {
+                    self::fail('the router reported an error: ' . Json::encode($event->data));
+                }
+                if ($event->kind === 'tool_ran') {
+                    $ran = true;
+                } elseif ($ran && $event->kind === 'responded') {
+                    $answer = $event->text();
+                    break;
+                }
+            }
+        } finally {
+            EventLoop::cancel($deadline);
+            $watch->close();
+        }
+
+        self::assertNotSame([], $asked, 'the function was never run');
+        self::assertStringContainsStringIgnoringCase('boulder', $asked[0]);
+        self::assertStringContainsString('ZX-41', $answer, 'the answer does not use what the function returned');
+    }
+
+    public function testAFunctionInNoToolGroupIsRefused(): void
+    {
+        $this->config = 'php-sdk-live-ungrouped';
+        $this->dir = sys_get_temp_dir() . '/live-' . bin2hex(random_bytes(6)) . '/php-sdk-live-ungrouped';
+        mkdir($this->dir, 0o777, true);
+        file_put_contents($this->dir . '/agent.yaml', "name: php-sdk-live-ungrouped\nmode: text\ntools:\n  - name: weather\n    tools: [get_weather]\n");
+        file_put_contents($this->dir . '/instructions.md', "You are Jean.\n");
+
+        $agent = new Agent(config: $this->config, folder: $this->dir, client: $this->client);
+        $agent->tools
+            ->register('get_weather', 'Get the current weather for a location.', Tools::strings(['location' => 'the city and state']), static fn (): string => 'sunny')
+            ->register('get_time', 'Get the current time.', Tools::strings([]), static fn (): string => 'noon');
+        $agent->sync();
+
+        try {
+            $this->open($agent->chat());
+            self::fail('a session that offers get_time, which no tool group contains, was opened');
+        } catch (RouterException $refused) {
+            self::assertSame(400, $refused->status);
+            self::assertSame('tool_not_configured', $refused->errorCode);
+            self::assertStringContainsString('get_time', $refused->said);
+        }
     }
 
     public function testSearch(): void
