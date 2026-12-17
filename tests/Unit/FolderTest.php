@@ -7,6 +7,7 @@ namespace GetStream\Agents\Tests\Unit;
 use GetStream\Agents\Exception\ConfigurationException;
 use GetStream\Agents\Folder;
 use GetStream\Agents\Generated\GreetingMode;
+use GetStream\Agents\Generated\ToolGroup;
 use GetStream\Agents\Json;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -264,6 +265,77 @@ final class FolderTest extends TestCase
         yield 'empty connection' => ["connectors:\n  - name: linear\n    connection: ''\n", 'connector "linear": connection must be user, or an app connection\'s id or label'];
         yield 'unknown key' => ["connectors:\n  - name: linear\n    tool: [search]\n", '"connectors.tool" is not something agent.yaml declares'];
         yield 'not a list' => ["connectors: linear\n", 'connectors must be a list'];
+    }
+
+    /**
+     * The same rows, with the same reasons, as in every other SDK.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refusedToolGroups(): iterable
+    {
+        yield 'mapping' => ["tools:\n  progressive: true\n", 'tools is a list of groups, each with a name and its tools, such as - {name: booking, loading: full, tools: [lookup_booking]}; progressive: true is now loading: summary, and output_retention moves onto each group and connector'];
+        yield 'empty mapping' => ["tools: {}\n", 'tools is a list of groups, each with a name and its tools, such as - {name: booking, loading: full, tools: [lookup_booking]}; progressive: true is now loading: summary, and output_retention moves onto each group and connector'];
+        yield 'scalar' => ["tools: lookup_order\n", 'tools must be a list of groups'];
+        yield 'item scalar' => ["tools:\n  - lookup_order\n", 'a tool group is a mapping with a name and its tools'];
+        yield 'item null' => ["tools:\n  - ~\n", 'a tool group is a mapping with a name and its tools'];
+        yield 'unknown key' => ["tools:\n  - name: orders\n    tools: [a]\n    foo: 1\n", 'unknown tool group setting: foo'];
+        yield 'definitions' => ["tools:\n  - name: orders\n    tools: [a]\n    definitions: []\n", 'unknown tool group setting: definitions'];
+        yield 'no name' => ["tools:\n  - tools: [a]\n", 'a tool group needs a name'];
+        yield 'upper-case name' => ["tools:\n  - name: Orders\n    tools: [a]\n", 'tool group "Orders": name is a lowercase letter, then up to 62 lowercase letters, digits, - or _'];
+        yield 'number name' => ["tools:\n  - name: 7\n    tools: [a]\n", 'tool group "7": name is a lowercase letter, then up to 62 lowercase letters, digits, - or _'];
+        yield 'mapping name' => ["tools:\n  - name: {a: b}\n    tools: [a]\n", 'a tool group name is a lowercase letter, then up to 62 lowercase letters, digits, - or _'];
+        yield 'no tools' => ["tools:\n  - name: orders\n", 'tool group "orders" names no tools'];
+        yield 'empty tools' => ["tools:\n  - name: orders\n    tools: []\n", 'tool group "orders" names no tools'];
+        yield 'scalar tools' => ["tools:\n  - name: orders\n    tools: a\n", 'tool group "orders" names no tools'];
+        yield 'mapping tool' => ["tools:\n  - name: orders\n    tools: [{a: b}]\n", 'tool group "orders" should name its tools as text'];
+        yield 'number tool' => ["tools:\n  - name: orders\n    tools: [1]\n", 'tool group "orders" should name its tools as text'];
+        yield 'null tool' => ["tools:\n  - name: orders\n    tools: [~]\n", 'tool group "orders" should name its tools as text'];
+        yield 'unknown loading' => ["tools:\n  - name: orders\n    loading: eager\n    tools: [a]\n", 'tool group "orders": loading is full, summary, deferred, not "eager"'];
+        yield 'retention without a unit' => ["tools:\n  - name: orders\n    output_retention: 30\n    tools: [a]\n", 'tool group "orders": output_retention is none, a number of hours such as 12h, or a number of days such as 30d, not "30"'];
+        yield 'retention in minutes' => ["tools:\n  - name: orders\n    output_retention: 30m\n    tools: [a]\n", 'tool group "orders": output_retention is none, a number of hours such as 12h, or a number of days such as 30d, not "30m"'];
+        yield 'retention of zero' => ["tools:\n  - name: orders\n    output_retention: 0h\n    tools: [a]\n", 'tool group "orders": output_retention is none, a number of hours such as 12h, or a number of days such as 30d, not "0h"'];
+        yield 'retention as a list' => ["tools:\n  - name: orders\n    output_retention: [a]\n    tools: [a]\n", 'tool group "orders": output_retention is none, a number of hours such as 12h, or a number of days such as 30d'];
+    }
+
+    #[DataProvider('refusedToolGroups')]
+    public function testRefusesAToolGroupItCannotReadWithItsReason(string $declaration, string $reason): void
+    {
+        $this->write('agent.yaml', "name: jean\n" . $declaration);
+
+        try {
+            Folder::load($this->dir);
+            self::fail('the tool group was read');
+        } catch (ConfigurationException $refused) {
+            self::assertStringEndsWith("agent.yaml: {$reason}", $refused->getMessage());
+        }
+    }
+
+    public function testReadsToolGroupsAndLeavesOutAnEmptySetting(): void
+    {
+        $this->write('agent.yaml', "name: jean\ntools:\n  - name: orders\n    tools: [lookup_order]\n"
+            . "  - name: billing\n    loading: summary\n    output_retention: 30d\n    tools: [refund, invoice]\n"
+            . "  - name: notes\n    loading: ~\n    output_retention: ~\n    tools: [a]\n");
+
+        $tools = Folder::load($this->dir)->settings->tools ?? [];
+
+        self::assertSame([
+            ['name' => 'orders', 'tools' => ['lookup_order']],
+            ['name' => 'billing', 'tools' => ['refund', 'invoice'], 'loading' => 'summary', 'output_retention' => '30d'],
+            ['name' => 'notes', 'tools' => ['a']],
+        ], array_map(static fn (ToolGroup $group) => $group->toArray(), $tools));
+    }
+
+    /**
+     * The range of output_retention is the router's to check, not the file's.
+     */
+    public function testLoadsAnOutputRetentionOfTheRightForm(): void
+    {
+        foreach (['none', '3651d'] as $retention) {
+            $this->write('agent.yaml', "name: jean\ntools:\n  - name: orders\n    output_retention: {$retention}\n    tools: [a]\n");
+
+            self::assertSame($retention, (Folder::load($this->dir)->settings->tools ?? [])[0]->outputRetention ?? null);
+        }
     }
 
     #[DataProvider('refusedConnectors')]

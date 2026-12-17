@@ -288,6 +288,7 @@ final class Agent
             search: self::set($declared->search),
             greeting: $pipeline->greeting() ?? $declared->greeting,
             connectors: $declared->connectors === null ? null : array_map(fn (Connector $connector) => $connector->toBinding($this->client), $declared->connectors),
+            tools: $declared->tools,
             keyterms: $pipeline->keyterms ?? ($declared->keyterms === [] ? null : $declared->keyterms),
             sandbox: $this->sandbox ?? ($declared->sandbox === '' ? null : (Sandbox::tryFrom($declared->sandbox) ?? $declared->sandbox)),
             sandboxOptions: $declared->sandboxOptions,
