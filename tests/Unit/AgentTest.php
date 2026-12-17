@@ -537,6 +537,59 @@ final class AgentTest extends TestCase
         self::assertSame([], $this->syncDeclaring("tools: []\n")['tools']);
     }
 
+    public function testSyncSendsToolDefinitionsWithTheirSchemaAsWritten(): void
+    {
+        $this->folder();
+
+        $this->syncDeclaring(<<<'YAML'
+            tools:
+              - name: device
+                loading: summary
+                tools: [get_location, list_events]
+                definitions:
+                  - name: get_location
+                    description: Where the person is, as a city.
+                    display_title: Checking your location
+                    parameters:
+                      type: object
+                      properties:
+                        purpose:
+                          type: string
+                          description: Why the location is needed.
+                        accuracy: {type: integer, minimum: 1}
+                      required: [purpose]
+                      additionalProperties: false
+                    approval:
+                      title: Share your location?
+                      message: Only your city is shared.
+                      reason_argument: purpose
+                      allow_title: Share
+                      decline_title: Not now
+                  - {name: list_events, description: The person's events for a day.}
+
+            YAML);
+
+        self::assertEquals(json_decode(<<<'JSON'
+            [{"name":"device","loading":"summary","tools":["get_location","list_events"],"definitions":[
+              {"approval":{"allow_title":"Share","decline_title":"Not now","message":"Only your city is shared.","reason_argument":"purpose","title":"Share your location?"},
+               "description":"Where the person is, as a city.","display_title":"Checking your location","name":"get_location",
+               "parameters":{"additionalProperties":false,"properties":{"accuracy":{"minimum":1,"type":"integer"},"purpose":{"description":"Why the location is needed.","type":"string"}},"required":["purpose"],"type":"object"}},
+              {"description":"The person's events for a day.","name":"list_events"}]}]
+            JSON), $this->sentTools());
+    }
+
+    public function testSyncSendsAnEmptyParametersObjectAsOne(): void
+    {
+        $this->folder();
+
+        $this->syncDeclaring("tools:\n  - name: device\n    tools: [get_location]\n    definitions:\n      - {name: get_location, description: Where the person is., parameters: {}}\n");
+
+        self::assertEquals(
+            json_decode('[{"name":"device","tools":["get_location"],"definitions":[{"description":"Where the person is.","name":"get_location","parameters":{}}]}]'),
+            $this->sentTools(),
+        );
+    }
+
     public function testSyncSendsAnEmptyListToClearTheBindings(): void
     {
         $this->folder();
@@ -795,6 +848,18 @@ final class AgentTest extends TestCase
         $sent = $this->router->to('POST', '/v1/agents/sync');
         self::assertCount($before + 1, $sent);
         return $sent[$before]->json();
+    }
+
+    /**
+     * The tools of the last sync request, decoded with JSON objects as objects, so that {} and []
+     * stay apart.
+     */
+    private function sentTools(): mixed
+    {
+        $sent = $this->router->to('POST', '/v1/agents/sync');
+        $body = json_decode($sent[count($sent) - 1]->body);
+        self::assertInstanceOf(\stdClass::class, $body);
+        return $body->tools ?? null;
     }
 
     /**
