@@ -135,7 +135,7 @@ call your internal APIs. If no tool group contains the tool, `chat()` throws a `
 with 400 `tool_not_configured`. See
 [Tool calling and dispatch](https://getstream.io/agents/docs/tool-calling-and-dispatch/?server=php).
 
-### 5. Talk to the agent by voice
+### 5. Call the agent
 
 `join` starts a voice session, and the agent joins a Stream call. Open the link from `monitorUrl`
 in a browser to talk to the agent:
