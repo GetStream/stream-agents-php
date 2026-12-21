@@ -22,6 +22,7 @@ text and voice agents.
   connect an app to it
 - [Documentation](https://getstream.io/agents/docs/?server=php): agents, sessions, tools,
   connectors and auth
+- [Examples](#more-examples)
 - [Tool calling and dispatch](https://getstream.io/agents/docs/tool-calling-and-dispatch/?server=php)
 - [PHP SDK guide](https://getstream.io/agents/docs/php/?server=php)
 - [getstream.io/SKILL.md](https://getstream.io/SKILL.md): skills that teach Claude Code, Cursor
@@ -161,6 +162,11 @@ $client = new Client();
 $token = $client->createUserToken('user-42');
 echo $token, "\n";
 ```
+
+## More Examples
+
+- [text](https://github.com/GetStream/stream-agents-php/tree/main/examples/text): a text agent
+  that replies to your questions in the terminal.
 
 ## What else is in the box
 

@@ -11,6 +11,7 @@ src/Generated/** linguist-generated=true
 /AGENTS.md export-ignore
 /api export-ignore
 /bin export-ignore
+/examples export-ignore
 /composer.lock export-ignore
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
