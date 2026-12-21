@@ -173,6 +173,59 @@ final class FolderTest extends TestCase
         self::assertSame('default', $settings->harness);
     }
 
+    public function testAGreetingAsTextHasModeVariation(): void
+    {
+        $this->write('agent.yaml', "greeting: Hello there.\n");
+
+        $greeting = Folder::load($this->dir)->settings->greeting;
+
+        self::assertSame(['Hello there.', GreetingMode::Variation], [$greeting?->text, $greeting?->mode]);
+    }
+
+    public function testAnEmptyGreetingHasEmptyText(): void
+    {
+        $this->write('agent.yaml', "greeting: \"\"\n");
+
+        $greeting = Folder::load($this->dir)->settings->greeting;
+
+        self::assertSame(['', GreetingMode::Variation], [$greeting?->text, $greeting?->mode]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function greetingsWithoutMode(): iterable
+    {
+        yield 'no mode' => ["greeting:\n  text: Hello there.\n"];
+        yield 'empty mode' => ["greeting:\n  text: Hello there.\n  mode: \"\"\n"];
+    }
+
+    #[DataProvider('greetingsWithoutMode')]
+    public function testAGreetingWithoutModeHasModeVariation(string $contents): void
+    {
+        $this->write('agent.yaml', $contents);
+
+        $greeting = Folder::load($this->dir)->settings->greeting;
+
+        self::assertSame(['Hello there.', GreetingMode::Variation], [$greeting?->text, $greeting?->mode]);
+    }
+
+    public function testAGreetingWithNoValueIsNull(): void
+    {
+        $this->write('agent.yaml', "greeting:\n");
+
+        self::assertNull(Folder::load($this->dir)->settings->greeting);
+    }
+
+    public function testRefusesAGreetingThatIsNotTextOrAMapping(): void
+    {
+        $this->write('agent.yaml', "greeting: [Hello there.]\n");
+
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage('greeting must be a string, or a mapping with the keys "text" and "mode"');
+        Folder::load($this->dir);
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
@@ -186,7 +239,6 @@ final class FolderTest extends TestCase
         yield 'simulation in an unknown mode' => ['simulations/a.yaml', "- name: a\n  scenario: s\n  assertion: x\n  mode: video\n"];
         yield 'simulations file not a list' => ['simulations/a.yaml', "name: a\n"];
         yield 'speed, which is gone' => ['agent.yaml', "speed: 1.1\n"];
-        yield 'greeting as a string' => ['agent.yaml', "greeting: Hello there.\n"];
         yield 'unknown greeting key' => ['agent.yaml', "greeting:\n  text: Hello there.\n  voice: ash\n"];
     }
 

@@ -474,6 +474,18 @@ final class AgentTest extends TestCase
         self::assertSame([['url' => 'https://example.com/plans', 'refresh_hours' => 24]], $sent['knowledge_urls']);
     }
 
+    public function testSyncSendsAGreetingAsTextWithModeVariation(): void
+    {
+        $this->folder();
+        file_put_contents($this->dir . '/agent.yaml', "name: jean\ngreeting: Hello.\n");
+        $this->router->answer('POST', '/v1/agents/sync', 200, ['unchanged' => false, 'config' => Rows::config('cfg_1', 'jean')]);
+
+        (new Agent(folder: $this->dir, client: $this->router->client()))->sync();
+
+        $sent = $this->router->to('POST', '/v1/agents/sync')[0]->json();
+        self::assertSame(['text' => 'Hello.', 'mode' => 'variation'], $sent['greeting']);
+    }
+
     public function testSyncSendsTheSimulationsDirectoryEvenWhenEmpty(): void
     {
         $this->folder();
