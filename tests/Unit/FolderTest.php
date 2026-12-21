@@ -173,7 +173,7 @@ final class FolderTest extends TestCase
         self::assertSame('default', $settings->harness);
     }
 
-    public function testAGreetingAsTextUsesModeVariation(): void
+    public function testAGreetingAsTextHasModeVariation(): void
     {
         $this->write('agent.yaml', "greeting: Hello there.\n");
 
@@ -182,7 +182,7 @@ final class FolderTest extends TestCase
         self::assertSame(['Hello there.', GreetingMode::Variation], [$greeting?->text, $greeting?->mode]);
     }
 
-    public function testAnEmptyGreetingGivesEmptyText(): void
+    public function testAnEmptyGreetingHasEmptyText(): void
     {
         $this->write('agent.yaml', "greeting: \"\"\n");
 
@@ -201,7 +201,7 @@ final class FolderTest extends TestCase
     }
 
     #[DataProvider('greetingsWithoutMode')]
-    public function testAGreetingWithoutModeUsesModeVariation(string $contents): void
+    public function testAGreetingWithoutModeHasModeVariation(string $contents): void
     {
         $this->write('agent.yaml', $contents);
 
@@ -210,7 +210,7 @@ final class FolderTest extends TestCase
         self::assertSame(['Hello there.', GreetingMode::Variation], [$greeting?->text, $greeting?->mode]);
     }
 
-    public function testAGreetingWithNoValueGivesNoGreeting(): void
+    public function testAGreetingWithNoValueIsNull(): void
     {
         $this->write('agent.yaml', "greeting:\n");
 
