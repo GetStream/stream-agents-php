@@ -45,13 +45,10 @@ function ask(Session $session, string $question): void
 {
     $response = $session->responses->create($question);
     try {
-        foreach ($response->events() as $event) {
-            if ($event->kind === 'response_delta') {
-                echo $event->text();
-            } elseif ($event->kind === 'responded') {
-                echo "\n";
-            }
+        foreach ($response->textStream() as $part) {
+            echo $part;
         }
+        echo "\n";
     } catch (RealtimeException $failed) {
         // The SDK throws an error from Stream as a RealtimeException.
         fwrite(STDERR, "error: {$failed->getMessage()}\n");
