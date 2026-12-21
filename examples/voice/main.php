@@ -95,7 +95,7 @@ $agent->tools->register(
 $agent->sync();
 
 echo "Jean joins a new Stream call.\n";
-// Create a new call and make Jean join it. join() returns when Jean is on the call.
+// Create a new call. Then make Jean join it. join() returns when Jean is on the call.
 $session = $agent->join();
 try {
     // The link contains a user token. Do not write the link to logs.
