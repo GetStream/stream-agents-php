@@ -167,6 +167,8 @@ echo $token, "\n";
 
 - [text](https://github.com/GetStream/stream-agents-php/tree/main/examples/text): a text agent
   that replies to your questions in the terminal.
+- [voice](https://github.com/GetStream/stream-agents-php/tree/main/examples/voice): a voice agent
+  that talks with you on a Stream call in your browser.
 
 ## What else is in the box
 
