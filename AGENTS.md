@@ -15,6 +15,7 @@ enums.
 ```
 api/openapi.yaml                               copy of acceleration/api/openapi.yaml in GetStream/Agents
 bin/generate.php                               DTO/enum generator (fetches latest spec by default, or takes a URL or file path)
+examples/text examples/voice                   each runnable example syncs the agent in agents/jean
 scripts/update-spec                            takes the spec of a router tag, writes .spec-version, regenerates
 src/
   Client.php Backend.php Http.php Json.php     core: PSR-18 transport, auth, tolerant JSON
