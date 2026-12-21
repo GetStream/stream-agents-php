@@ -241,8 +241,9 @@ final readonly class Declaration
     }
 
     /**
-     * What the agent opens the call with: its text alone, or a mapping of `text` and a `mode` of
-     * exact or variation. A greeting that names no mode is a variation, as in the Go SDK.
+     * Reads the greeting that the agent says when it joins a call. The greeting is its text alone,
+     * or a mapping of `text` and `mode`. The mode is `exact` or `variation`. If a greeting has no
+     * mode, the mode is `variation`, as in the Go SDK.
      */
     private static function greeting(mixed $value): ?Greeting
     {
