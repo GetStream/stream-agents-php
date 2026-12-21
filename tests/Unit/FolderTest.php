@@ -222,7 +222,7 @@ final class FolderTest extends TestCase
         $this->write('agent.yaml', "greeting: [Hello there.]\n");
 
         $this->expectException(ConfigurationException::class);
-        $this->expectExceptionMessage('greeting is its text, or a mapping of text and mode');
+        $this->expectExceptionMessage('greeting must be a string, or a mapping with the keys "text" and "mode"');
         Folder::load($this->dir);
     }
 
