@@ -241,15 +241,19 @@ final readonly class Declaration
     }
 
     /**
-     * What the agent opens the call with: its `text`, and a `mode` of exact or variation.
+     * What the agent opens the call with: its text alone, or a mapping of `text` and a `mode` of
+     * exact or variation. A greeting that names no mode is a variation, as in the Go SDK.
      */
     private static function greeting(mixed $value): ?Greeting
     {
         if ($value === null) {
             return null;
         }
-        if (!is_array($value) || (array_is_list($value) && $value !== [])) {
-            throw new ConfigurationException('greeting is a mapping of text and mode');
+        if (!is_array($value)) {
+            return new Greeting(text: self::scalar('greeting', $value), mode: GreetingMode::Variation);
+        }
+        if (array_is_list($value) && $value !== []) {
+            throw new ConfigurationException('greeting is its text, or a mapping of text and mode');
         }
         $text = '';
         $mode = null;
@@ -263,7 +267,7 @@ final readonly class Declaration
                 throw new ConfigurationException("\"greeting.{$key}\" is not something agent.yaml declares");
             }
         }
-        return new Greeting(text: $text, mode: $mode);
+        return new Greeting(text: $text, mode: $mode ?? GreetingMode::Variation);
     }
 
     /**
