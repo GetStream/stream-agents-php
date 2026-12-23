@@ -84,7 +84,7 @@ final readonly class Responses
         try {
             $created = $this->client->post('/v1/agents/sessions/{id}/responses', ['id' => $this->sessionId], body: $body->toArray());
         } catch (Throwable $failed) {
-            if ($live !== null && $turn !== null) {
+            if ($live !== null) {
                 $live->cancelTurn($turn);
             }
             throw $failed;
