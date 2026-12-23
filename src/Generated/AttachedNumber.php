@@ -17,6 +17,10 @@ final readonly class AttachedNumber
         public string $trunkId,
         // The ID of the agent config that answers the calls to the number. It is absent if the router dispatches the...
         public ?string $agentConfigId = null,
+        // The password your carrier uses to sign in to the Stream trunk. Set it at your carrier together with sip_use...
+        public ?string $sipPassword = null,
+        // The username your carrier uses to sign in to the Stream trunk. Set it at your carrier together with sip_pas...
+        public ?string $sipUsername = null,
     ) {
     }
 
@@ -30,6 +34,8 @@ final readonly class AttachedNumber
             sipUri: Json::string($data, 'sip_uri'),
             trunkId: Json::string($data, 'trunk_id'),
             agentConfigId: array_key_exists('agent_config_id', $data) && $data['agent_config_id'] !== null ? Json::string($data, 'agent_config_id') : null,
+            sipPassword: array_key_exists('sip_password', $data) && $data['sip_password'] !== null ? Json::string($data, 'sip_password') : null,
+            sipUsername: array_key_exists('sip_username', $data) && $data['sip_username'] !== null ? Json::string($data, 'sip_username') : null,
         );
     }
 
@@ -46,6 +52,12 @@ final readonly class AttachedNumber
         $out['trunk_id'] = $this->trunkId;
         if ($this->agentConfigId !== null) {
             $out['agent_config_id'] = $this->agentConfigId;
+        }
+        if ($this->sipPassword !== null) {
+            $out['sip_password'] = $this->sipPassword;
+        }
+        if ($this->sipUsername !== null) {
+            $out['sip_username'] = $this->sipUsername;
         }
         return $out;
     }

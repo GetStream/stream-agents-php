@@ -66,7 +66,7 @@ final readonly class Connector
         public ConnectorRateLimitScope|string|null $rateLimitPer = null,
         // The lifetime of a refresh token, in seconds. It is present only for a custom connector.
         public ?int $refreshTtlSeconds = null,
-        // If true, the router revokes the grant at the provider when it deletes a connection. It is present only for...
+        // If true, the router revokes an OAuth grant at the provider when you delete a connection, user, or your OAut...
         public ?bool $revokeOnDelete = null,
         // If true, the tools of the connector read private data. It is present only for a custom connector.
         public ?bool $sensitive = null,

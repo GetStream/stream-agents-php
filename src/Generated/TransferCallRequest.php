@@ -15,7 +15,7 @@ final readonly class TransferCallRequest
         public string $from,
         // The ID of the session. The router adds the person to the Stream call of the session.
         public string $sessionId,
-        // The phone number of the person to add to the call.
+        // The phone number of the person to add to the call. To transfer to a SIP address, set it as sip_uri in a SIP...
         public string $to,
         /** @var array<string, string>|null */
         public ?array $tags = null,

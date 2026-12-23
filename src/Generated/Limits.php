@@ -20,6 +20,11 @@ final readonly class Limits
         public ?SandboxLimits $sandbox = null,
         // The most the organization may spend, whatever its credit and its own limits.
         public ?SpendHardLimit $spendHardLimit = null,
+        // Models that organizations on this tier can route to, as provider/model. All models are allowed by default.
+        /** @var list<string>|null */
+        public ?array $allowedModels = null,
+        // Maximum estimated cost of one request, in millionths of a dollar. The value 0 means no limit.
+        public ?int $maxRequestCostMicros = null,
     ) {
     }
 
@@ -33,6 +38,8 @@ final readonly class Limits
             lowBalanceMicros: array_key_exists('low_balance_micros', $data) && $data['low_balance_micros'] !== null ? Json::int($data, 'low_balance_micros') : null,
             sandbox: array_key_exists('sandbox', $data) && $data['sandbox'] !== null ? SandboxLimits::fromArray(Json::object($data, 'sandbox')) : null,
             spendHardLimit: array_key_exists('spend_hard_limit', $data) && $data['spend_hard_limit'] !== null ? SpendHardLimit::fromArray(Json::object($data, 'spend_hard_limit')) : null,
+            allowedModels: array_key_exists('allowed_models', $data) && $data['allowed_models'] !== null ? Json::strings($data, 'allowed_models') : null,
+            maxRequestCostMicros: array_key_exists('max_request_cost_micros', $data) && $data['max_request_cost_micros'] !== null ? Json::int($data, 'max_request_cost_micros') : null,
         );
     }
 
@@ -55,6 +62,12 @@ final readonly class Limits
         }
         if ($this->spendHardLimit !== null) {
             $out['spend_hard_limit'] = $this->spendHardLimit->toArray();
+        }
+        if ($this->allowedModels !== null) {
+            $out['allowed_models'] = $this->allowedModels;
+        }
+        if ($this->maxRequestCostMicros !== null) {
+            $out['max_request_cost_micros'] = $this->maxRequestCostMicros;
         }
         return $out;
     }
