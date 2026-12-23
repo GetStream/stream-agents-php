@@ -9,8 +9,9 @@ namespace GetStream\Agents\Generated;
 use GetStream\Agents\Json;
 
 /**
- * The tools of an agent on a phone call: end the call, press keys and transfer. A tool that
- * you set replaces all stored settings of that tool.
+ * The tools of an agent on a phone call: end the call, press keys, hear keys and transfer. A
+ * tool that you set replaces all stored settings of that tool, except that a transfer sent
+ * without sip_destinations keeps the stored SIP destinations.
  */
 final readonly class AgentCalls
 {
@@ -21,6 +22,8 @@ final readonly class AgentCalls
         public ?PressSettings $press = null,
         // The tool that lets the agent transfer the call to a person. The tool is on by default.
         public ?TransferSettings $transfer = null,
+        // The settings for the keys that a person on the phone presses. When enabled, the agent gets the keys as a me...
+        public ?KeypadSettings $keypad = null,
     ) {
     }
 
@@ -33,6 +36,7 @@ final readonly class AgentCalls
             endCall: array_key_exists('end_call', $data) && $data['end_call'] !== null ? EndCallSettings::fromArray(Json::object($data, 'end_call')) : null,
             press: array_key_exists('press', $data) && $data['press'] !== null ? PressSettings::fromArray(Json::object($data, 'press')) : null,
             transfer: array_key_exists('transfer', $data) && $data['transfer'] !== null ? TransferSettings::fromArray(Json::object($data, 'transfer')) : null,
+            keypad: array_key_exists('keypad', $data) && $data['keypad'] !== null ? KeypadSettings::fromArray(Json::object($data, 'keypad')) : null,
         );
     }
 
@@ -52,6 +56,9 @@ final readonly class AgentCalls
         }
         if ($this->transfer !== null) {
             $out['transfer'] = $this->transfer->toArray();
+        }
+        if ($this->keypad !== null) {
+            $out['keypad'] = $this->keypad->toArray();
         }
         return $out;
     }

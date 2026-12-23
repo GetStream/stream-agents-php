@@ -11,11 +11,14 @@ use GetStream\Agents\Json;
 final readonly class TransferSettings
 {
     public function __construct(
-        // The numbers that the agent can transfer the call to, each with a name. The names must be unique. The router...
+        // The numbers that the agent can transfer the call to, each with a name. The names must be unique, also among...
         /** @var list<TransferDestination>|null */
         public ?array $destinations = null,
         // If true, the agent gets the tool. Defaults to true.
         public ?bool $enabled = null,
+        // The SIP addresses that the agent can transfer the call to, each with a name. The names must be unique, also...
+        /** @var list<SipTransferDestination>|null */
+        public ?array $sipDestinations = null,
     ) {
     }
 
@@ -27,6 +30,7 @@ final readonly class TransferSettings
         return new self(
             destinations: array_key_exists('destinations', $data) && $data['destinations'] !== null ? array_map(TransferDestination::fromArray(...), Json::objects($data, 'destinations')) : null,
             enabled: array_key_exists('enabled', $data) && $data['enabled'] !== null ? Json::bool($data, 'enabled') : null,
+            sipDestinations: array_key_exists('sip_destinations', $data) && $data['sip_destinations'] !== null ? array_map(SipTransferDestination::fromArray(...), Json::objects($data, 'sip_destinations')) : null,
         );
     }
 
@@ -43,6 +47,9 @@ final readonly class TransferSettings
         }
         if ($this->enabled !== null) {
             $out['enabled'] = $this->enabled;
+        }
+        if ($this->sipDestinations !== null) {
+            $out['sip_destinations'] = array_map(static fn (SipTransferDestination $each): array => $each->toArray(), $this->sipDestinations);
         }
         return $out;
     }

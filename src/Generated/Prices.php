@@ -16,9 +16,6 @@ final readonly class Prices
         // All items with a price now, by modality, provider, model and region. The BYOK price of an item comes after...
         /** @var list<Price> */
         public array $entries,
-        // The prices from the price changes after at, soonest first.
-        /** @var list<Price> */
-        public array $upcoming,
     ) {
     }
 
@@ -30,7 +27,6 @@ final readonly class Prices
         return new self(
             at: Json::date($data, 'at'),
             entries: array_map(Price::fromArray(...), Json::objects($data, 'entries')),
-            upcoming: array_map(Price::fromArray(...), Json::objects($data, 'upcoming')),
         );
     }
 
@@ -44,7 +40,6 @@ final readonly class Prices
         $out = [];
         $out['at'] = Json::dateValue($this->at);
         $out['entries'] = array_map(static fn (Price $each): array => $each->toArray(), $this->entries);
-        $out['upcoming'] = array_map(static fn (Price $each): array => $each->toArray(), $this->upcoming);
         return $out;
     }
 }

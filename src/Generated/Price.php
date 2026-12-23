@@ -29,11 +29,7 @@ final readonly class Price
         public string $region,
         // If true, the entry is for work with the customer's own key, which the vendor bills to the customer. Only a...
         public ?bool $byok = null,
-        // The price change that set the price. For an entry in force, it is the price_version of each usage row that...
-        public ?string $change = null,
-        // It is present only in upcoming. The reason for the price change.
-        public ?string $description = null,
-        // The time when the price took effect or takes effect. It is absent if no price change set it.
+        // The time when the price took effect. It is absent if no price change set it.
         public ?\DateTimeImmutable $effectiveAt = null,
         // The charges to a customer, by meter.
         /** @var array<string, mixed>|null */
@@ -46,8 +42,6 @@ final readonly class Price
         // The item attributes of the entry, for example {"service_tier": "flex"}. If it is absent, the entry is the d...
         /** @var array<string, string>|null */
         public ?array $when = null,
-        // It is present only in upcoming. If true, the router stops pricing the item from effective_at.
-        public ?bool $withdrawn = null,
     ) {
     }
 
@@ -64,14 +58,11 @@ final readonly class Price
             provider: Json::string($data, 'provider'),
             region: Json::string($data, 'region'),
             byok: array_key_exists('byok', $data) && $data['byok'] !== null ? Json::bool($data, 'byok') : null,
-            change: array_key_exists('change', $data) && $data['change'] !== null ? Json::string($data, 'change') : null,
-            description: array_key_exists('description', $data) && $data['description'] !== null ? Json::string($data, 'description') : null,
             effectiveAt: array_key_exists('effective_at', $data) && $data['effective_at'] !== null ? Json::date($data, 'effective_at') : null,
             rates: array_key_exists('rates', $data) && $data['rates'] !== null ? Json::object($data, 'rates') : null,
             sku: array_key_exists('sku', $data) && $data['sku'] !== null ? Json::string($data, 'sku') : null,
             tiers: array_key_exists('tiers', $data) && $data['tiers'] !== null ? array_map(PriceTier::fromArray(...), Json::objects($data, 'tiers')) : null,
             when: array_key_exists('when', $data) && $data['when'] !== null ? Json::stringMap($data, 'when') : null,
-            withdrawn: array_key_exists('withdrawn', $data) && $data['withdrawn'] !== null ? Json::bool($data, 'withdrawn') : null,
         );
     }
 
@@ -92,12 +83,6 @@ final readonly class Price
         if ($this->byok !== null) {
             $out['byok'] = $this->byok;
         }
-        if ($this->change !== null) {
-            $out['change'] = $this->change;
-        }
-        if ($this->description !== null) {
-            $out['description'] = $this->description;
-        }
         if ($this->effectiveAt !== null) {
             $out['effective_at'] = Json::dateValue($this->effectiveAt);
         }
@@ -112,9 +97,6 @@ final readonly class Price
         }
         if ($this->when !== null) {
             $out['when'] = $this->when;
-        }
-        if ($this->withdrawn !== null) {
-            $out['withdrawn'] = $this->withdrawn;
         }
         return $out;
     }

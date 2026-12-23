@@ -11,7 +11,8 @@ use GetStream\Agents\Json;
 /**
  * The policy of an organization or an app: data handling, prompt injection, allowed models and
  * usage labels. If you do not set a field, the policy has no value for it, and the value of
- * the other level applies.
+ * the other level applies. The exception is allowed_return_urls, which only the app policy
+ * has.
  */
 final readonly class Policy
 {
@@ -39,6 +40,11 @@ final readonly class Policy
         public ?string $toolOutputRetention = null,
         // If true, the router refuses a response when the prompt injection check cannot finish, for example because t...
         public ?bool $promptInjectionFailClosed = null,
+        // The return URLs that a client device of the app can send as return_url when it creates a session. A return_...
+        /** @var list<string>|null */
+        public ?array $allowedReturnUrls = null,
+        // If true, a consent that a session starts with a return_url of a native app scheme or a loopback http URL co...
+        public ?bool $requireConsentConfirmation = null,
     ) {
     }
 
@@ -59,6 +65,8 @@ final readonly class Policy
             tags: array_key_exists('tags', $data) && $data['tags'] !== null ? Json::stringMap($data, 'tags') : null,
             toolOutputRetention: array_key_exists('tool_output_retention', $data) && $data['tool_output_retention'] !== null ? Json::string($data, 'tool_output_retention') : null,
             promptInjectionFailClosed: array_key_exists('prompt_injection_fail_closed', $data) && $data['prompt_injection_fail_closed'] !== null ? Json::bool($data, 'prompt_injection_fail_closed') : null,
+            allowedReturnUrls: array_key_exists('allowed_return_urls', $data) && $data['allowed_return_urls'] !== null ? Json::strings($data, 'allowed_return_urls') : null,
+            requireConsentConfirmation: array_key_exists('require_consent_confirmation', $data) && $data['require_consent_confirmation'] !== null ? Json::bool($data, 'require_consent_confirmation') : null,
         );
     }
 
@@ -102,6 +110,12 @@ final readonly class Policy
         }
         if ($this->promptInjectionFailClosed !== null) {
             $out['prompt_injection_fail_closed'] = $this->promptInjectionFailClosed;
+        }
+        if ($this->allowedReturnUrls !== null) {
+            $out['allowed_return_urls'] = $this->allowedReturnUrls;
+        }
+        if ($this->requireConsentConfirmation !== null) {
+            $out['require_consent_confirmation'] = $this->requireConsentConfirmation;
         }
         return $out;
     }
