@@ -660,6 +660,95 @@ final class FolderTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, ?list<array<string, mixed>>}>
+     */
+    public static function declaredAgents(): iterable
+    {
+        yield 'full and minimal' => [
+            "agents:\n  - config: billing\n    tool: ask_billing\n    description: Answers questions about invoices.\n    timeout_ms: 60000\n    max_tool_rounds: -1\n  - {config: returns, tool: ask_returns}\n",
+            [
+                ['config' => 'billing', 'tool' => 'ask_billing', 'description' => 'Answers questions about invoices.', 'timeout_ms' => 60000, 'max_tool_rounds' => -1],
+                ['config' => 'returns', 'tool' => 'ask_returns'],
+            ],
+        ];
+        yield 'inline zero rounds' => [
+            "agents: [{config: billing, tool: ask_billing, max_tool_rounds: 0}]\n",
+            [['config' => 'billing', 'tool' => 'ask_billing', 'max_tool_rounds' => 0]],
+        ];
+        yield 'zero timeout kept for router' => [
+            "agents:\n  - config: billing\n    tool: ask_billing\n    timeout_ms: 0\n",
+            [['config' => 'billing', 'tool' => 'ask_billing', 'timeout_ms' => 0]],
+        ];
+        yield 'null and empty optional fields omitted' => [
+            "agents:\n  - config: billing\n    tool: ask_billing\n    description:\n    timeout_ms: ~\n    max_tool_rounds: null\n  - {config: returns, tool: ask_returns, description: ''}\n",
+            [
+                ['config' => 'billing', 'tool' => 'ask_billing'],
+                ['config' => 'returns', 'tool' => 'ask_returns'],
+            ],
+        ];
+        yield 'empty list clears' => ["agents: []\n", []];
+        yield 'no value keeps' => ["agents:\nllm: llm-fast\n", null];
+        yield 'null keeps' => ["agents: null\n", null];
+        yield 'comment only keeps' => ["agents:\n  # later\n", null];
+        yield 'absent keeps' => ["llm: llm-fast\n", null];
+    }
+
+    /**
+     * @param ?list<array<string, mixed>> $expected
+     */
+    #[DataProvider('declaredAgents')]
+    public function testReadsAgentsAsWritten(string $declaration, ?array $expected): void
+    {
+        $this->write('agent.yaml', "name: jean\n" . $declaration);
+
+        $agents = Folder::load($this->dir)->settings->agents;
+
+        self::assertSame(
+            $expected,
+            $agents === null ? null : array_map(static fn ($agent): array => $agent->toArray(), $agents),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refusedAgents(): iterable
+    {
+        yield 'scalar' => ["agents: billing\n", 'agents should be a list'];
+        yield 'mapping' => ["agents:\n  config: billing\n", 'agents should be a list'];
+        yield 'empty mapping' => ["agents: {}\n", 'agents should be a list'];
+        yield 'boolean' => ["agents: true\n", 'agents should be a list'];
+        yield 'scalar item' => ["agents:\n  - billing\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'null item' => ["agents:\n  - ~\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'list item' => ["agents:\n  - [billing]\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'missing config' => ["agents:\n  - tool: ask_billing\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'missing tool' => ["agents:\n  - config: billing\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'empty config' => ["agents:\n  - config: ''\n    tool: ask_billing\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'empty tool' => ["agents:\n  - config: billing\n    tool: ''\n", 'agents: each one is a mapping with a config and a tool'];
+        yield 'unknown key' => ["agents:\n  - config: billing\n    tool: ask_billing\n    timeout: 60000\n", 'unknown agents setting: timeout'];
+        yield 'non-string config' => ["agents:\n  - config: 123\n    tool: ask_billing\n", 'agents.config must be a string'];
+        yield 'non-string tool' => ["agents:\n  - config: billing\n    tool: true\n", 'agents.tool must be a string'];
+        yield 'non-string description' => ["agents:\n  - config: billing\n    tool: ask_billing\n    description: 42\n", 'agents.description must be a string'];
+        yield 'list description' => ["agents:\n  - config: billing\n    tool: ask_billing\n    description: [a]\n", 'agents.description must be a string'];
+        yield 'duration timeout_ms' => ["agents:\n  - config: billing\n    tool: ask_billing\n    timeout_ms: 1m\n", 'agents.timeout_ms must be an integer'];
+        yield 'string timeout_ms' => ["agents:\n  - config: billing\n    tool: ask_billing\n    timeout_ms: '60000'\n", 'agents.timeout_ms must be an integer'];
+        yield 'empty string timeout_ms' => ["agents:\n  - config: billing\n    tool: ask_billing\n    timeout_ms: ''\n", 'agents.timeout_ms must be an integer'];
+        yield 'bool timeout_ms' => ["agents:\n  - config: billing\n    tool: ask_billing\n    timeout_ms: true\n", 'agents.timeout_ms must be an integer'];
+        yield 'float max_tool_rounds' => ["agents:\n  - config: billing\n    tool: ask_billing\n    max_tool_rounds: 2.5\n", 'agents.max_tool_rounds must be an integer'];
+        yield 'string max_tool_rounds' => ["agents:\n  - config: billing\n    tool: ask_billing\n    max_tool_rounds: four\n", 'agents.max_tool_rounds must be an integer'];
+    }
+
+    #[DataProvider('refusedAgents')]
+    public function testRefusesAgentsThatCannotBeRead(string $declaration, string $message): void
+    {
+        $this->write('agent.yaml', "name: jean\n" . $declaration);
+
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage($message);
+        Folder::load($this->dir);
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function namedPlugins(): iterable

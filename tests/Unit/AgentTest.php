@@ -549,6 +549,48 @@ final class AgentTest extends TestCase
         self::assertSame([], $this->syncDeclaring("tools: []\n")['tools']);
     }
 
+    public function testSyncSendsAgentsAsDeclaredIncludingEmptyListAndNoneWhenOmitted(): void
+    {
+        $this->folder();
+
+        $sent = $this->syncDeclaring(<<<'YAML'
+            mode: text
+            agents:
+              - config: billing
+                tool: ask_billing
+                description: Answers questions about invoices.
+                timeout_ms: 60000
+                max_tool_rounds: 4
+              - config: returns
+                tool: ask_returns
+                timeout_ms: 0
+                max_tool_rounds: -1
+
+            YAML);
+
+        self::assertSame([
+            [
+                'config' => 'billing',
+                'tool' => 'ask_billing',
+                'description' => 'Answers questions about invoices.',
+                'timeout_ms' => 60000,
+                'max_tool_rounds' => 4,
+            ],
+            [
+                'config' => 'returns',
+                'tool' => 'ask_returns',
+                'timeout_ms' => 0,
+                'max_tool_rounds' => -1,
+            ],
+        ], $sent['agents']);
+
+        self::assertSame([], $this->syncDeclaring("agents: []\n")['agents']);
+
+        foreach (['', "llm: llm-fast\n", "agents:\n", "agents: null\n"] as $yaml) {
+            self::assertArrayNotHasKey('agents', $this->syncDeclaring($yaml), $yaml);
+        }
+    }
+
     public function testSyncSendsToolDefinitionsWithTheirSchemaAsWritten(): void
     {
         $this->folder();

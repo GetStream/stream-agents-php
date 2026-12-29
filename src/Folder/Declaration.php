@@ -7,6 +7,7 @@ namespace GetStream\Agents\Folder;
 use GetStream\Agents\Exception\ConfigurationException;
 use GetStream\Agents\Folder;
 use GetStream\Agents\Generated\AgentDispatch;
+use GetStream\Agents\Generated\ChildAgent;
 use GetStream\Agents\Generated\DispatchSetting;
 use GetStream\Agents\Generated\FloorControl;
 use GetStream\Agents\Generated\Greeting;
@@ -28,6 +29,7 @@ final readonly class Declaration
 {
     private const array STRINGS = ['name', 'description', 'mode', 'stt', 'tts', 'voice', 'llm', 'harness', 'subagent', 'search', 'sandbox'];
     private const array LISTS = ['keyterms'];
+    private const array AGENT_KEYS = ['config', 'tool', 'description', 'timeout_ms', 'max_tool_rounds'];
     private const array TOOL_GROUP_KEYS = ['name', 'tools', 'loading', 'output_retention', 'definitions'];
     private const array TOOL_DEFINITION_KEYS = ['name', 'description', 'parameters', 'display_title', 'approval'];
     private const array TOOL_APPROVAL_KEYS = ['title', 'message', 'reason_argument', 'allow_title', 'decline_title'];
@@ -46,6 +48,8 @@ final readonly class Declaration
      * @param ?list<ToolGroup> $tools The groups of SDK functions that the agent can call. This
      *     is null when agent.yaml has no tools setting or a null one. Then the stored groups do
      *     not change. This is empty for `tools: []`. Then the router removes the stored groups.
+     * @param ?list<ChildAgent> $agents The app's other text agents this one may hand work to,
+     *     each offered to its model as a tool. Null leaves the stored list; empty removes it.
      * @param ?SandboxOptions $sandboxOptions how the sandbox is built and what code in it may
      *     reach; outbound network is blocked unless network or an allow list opens it
      * @param ?FloorControl $floorControl the model that controls the agent's floor, and how long
@@ -73,6 +77,7 @@ final readonly class Declaration
         public ?AgentDispatch $dispatch = null,
         public ?array $connectors = null,
         public ?array $tools = null,
+        public ?array $agents = null,
         public ?SandboxOptions $sandboxOptions = null,
         public ?FloorControl $floorControl = null,
     ) {
@@ -99,6 +104,7 @@ final readonly class Declaration
         $values = [];
         $connectors = null;
         $tools = null;
+        $agents = null;
         $floorControl = null;
         foreach ($parsed as $key => $value) {
             $key = (string) $key;
@@ -124,6 +130,8 @@ final readonly class Declaration
                 $connectors = self::connectors($mapped instanceof \stdClass ? $mapped->connectors : $value);
             } elseif ($key === 'tools') {
                 $tools = self::tools($mapped instanceof \stdClass ? $mapped->tools : $value);
+            } elseif ($key === 'agents') {
+                $agents = self::agents($mapped instanceof \stdClass ? $mapped->agents : $value);
             } elseif ($key === 'floor_control') {
                 $floorControl = self::floorControl($mapped instanceof \stdClass ? $mapped->floor_control : $value);
             } else {
@@ -151,6 +159,7 @@ final readonly class Declaration
             dispatch: ($values['dispatch'] ?? null) instanceof AgentDispatch ? $values['dispatch'] : null,
             connectors: $connectors,
             tools: $tools,
+            agents: $agents,
             sandboxOptions: ($values['sandbox_options'] ?? null) instanceof SandboxOptions ? $values['sandbox_options'] : null,
             floorControl: $floorControl,
         );
@@ -286,6 +295,74 @@ final readonly class Declaration
             throw new ConfigurationException('connectors must be a list');
         }
         return array_map(Connector::fromYaml(...), $value);
+    }
+
+    /**
+     * The app's other text agents this one may hand work to, each offered to its model as a tool.
+     * The input is parsed with mappings as objects, so `{}` is refused rather than sent as `[]`.
+     * Null leaves the stored list; `[]` removes it.
+     *
+     * @return ?list<ChildAgent>
+     */
+    private static function agents(mixed $value): ?array
+    {
+        if ($value === null) {
+            return null;
+        }
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new ConfigurationException('agents should be a list');
+        }
+        return array_map(self::childAgent(...), $value);
+    }
+
+    private static function childAgent(mixed $item): ChildAgent
+    {
+        if (!$item instanceof \stdClass) {
+            throw new ConfigurationException('agents: each one is a mapping with a config and a tool');
+        }
+        $fields = self::fields($item, self::AGENT_KEYS, 'agents');
+        $config = self::childAgentText($fields, 'config');
+        $tool = self::childAgentText($fields, 'tool');
+        if ($config === null || $tool === null) {
+            throw new ConfigurationException('agents: each one is a mapping with a config and a tool');
+        }
+        return new ChildAgent(
+            config: $config,
+            tool: $tool,
+            description: self::childAgentText($fields, 'description'),
+            timeoutMs: self::childAgentInt($fields, 'timeout_ms'),
+            maxToolRounds: self::childAgentInt($fields, 'max_tool_rounds'),
+        );
+    }
+
+    /**
+     * @param array<mixed> $fields
+     */
+    private static function childAgentText(array $fields, string $key): ?string
+    {
+        $value = $fields[$key] ?? null;
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value)) {
+            throw new ConfigurationException("agents.{$key} must be a string");
+        }
+        return $value;
+    }
+
+    /**
+     * @param array<mixed> $fields
+     */
+    private static function childAgentInt(array $fields, string $key): ?int
+    {
+        $value = $fields[$key] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        if (!is_int($value)) {
+            throw new ConfigurationException("agents.{$key} must be an integer");
+        }
+        return $value;
     }
 
     /**
